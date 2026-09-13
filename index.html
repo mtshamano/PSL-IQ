@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PSL IQ — Betway Premiership Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0A0620; --panel:rgba(18,14,42,.82); --panel-2:rgba(28,22,58,.72); --panel-3:rgba(38,30,74,.6);
+  --line:rgba(255,255,255,.10); --line-hot:rgba(255,255,255,.18);
+  --green:#CCFF3E; --amber:#FFB524; --red:#FF3D8B; --blue:#25E8FF; --violet:#9D5CFF;
+  --text:#F4F3FA; --muted:#9A92BC; --dim:#655D8C;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--ink);
+  background-image:
+    radial-gradient(ellipse 900px 620px at 5% -5%, rgba(204,255,62,.20), transparent 62%),
+    radial-gradient(ellipse 800px 560px at 95% 0%, rgba(255,61,139,.26), transparent 60%),
+    radial-gradient(ellipse 900px 600px at 85% 42%, rgba(157,92,255,.22), transparent 62%),
+    radial-gradient(ellipse 800px 560px at 10% 62%, rgba(37,232,255,.16), transparent 62%),
+    radial-gradient(ellipse 1000px 600px at 50% 100%, rgba(255,181,36,.14), transparent 62%),
+    linear-gradient(180deg,#0E0726 0%,#0A0620 45%,#120A2C 100%);
+  background-attachment:fixed;color:var(--text);font-family:'Inter',sans-serif;line-height:1.5;padding-bottom:56px;
+  -webkit-font-smoothing:antialiased;}
+.wrap{max-width:1300px;margin:0 auto;padding:0 20px;}
+.mono{font-family:'JetBrains Mono',monospace;}
+h1,h2{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.02em;}
+div[id]{scroll-margin-top:72px;}
+a{color:var(--blue);}
+
+.nav{position:sticky;top:0;z-index:60;background:rgba(10,6,32,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);}
+.nav-in{max-width:1300px;margin:0 auto;padding:11px 20px;display:flex;align-items:center;gap:20px;}
+.logo{display:flex;align-items:center;gap:9px;flex-shrink:0;}
+.logo-m{width:30px;height:30px;background:linear-gradient(140deg,#CCFF3E,#8FCC00);display:flex;align-items:center;
+  justify-content:center;font-family:'Barlow Condensed';font-weight:700;font-size:17px;color:#0A0620;
+  clip-path:polygon(0 0,100% 0,100% 72%,72% 100%,0 100%);box-shadow:0 0 20px rgba(204,255,62,.35);}
+.logo-t{font-family:'Barlow Condensed';font-weight:700;font-size:22px;letter-spacing:.06em;}
+.logo-t em{color:var(--green);font-style:normal;}
+.nav-l{display:flex;overflow-x:auto;flex:1;scrollbar-width:none;}
+.nav-l::-webkit-scrollbar{display:none;}
+.nav-l a{color:var(--muted);text-decoration:none;font-size:11.5px;font-weight:600;padding:7px 10px;white-space:nowrap;
+  border-bottom:2px solid transparent;transition:.14s;text-transform:uppercase;letter-spacing:.03em;}
+.nav-l a:hover,.nav-l a:focus-visible{color:var(--green);border-bottom-color:var(--green);outline:none;}
+.nav-stamp{display:flex;align-items:center;gap:7px;font-family:'JetBrains Mono';font-size:9.5px;color:var(--green);
+  border:1px solid rgba(204,255,62,.4);padding:5px 10px;flex-shrink:0;background:rgba(204,255,62,.08);}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green);}
+
+.hero{position:relative;overflow:hidden;border:1px solid var(--line);margin:22px 0 14px;padding:34px 30px;
+  background:linear-gradient(128deg,rgba(157,92,255,.30) 0%,rgba(255,61,139,.16) 40%,rgba(10,6,32,.62) 72%,rgba(204,255,62,.14) 100%);
+  backdrop-filter:blur(6px);}
+.hero::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;background:var(--green);}
+.hero-bg{position:absolute;inset:0;opacity:.55;}
+.hero-g{display:grid;grid-template-columns:1.2fr 1fr;gap:32px;align-items:center;position:relative;z-index:1;}
+.kick{font-family:'JetBrains Mono';font-size:10px;color:var(--green);border:1px solid rgba(204,255,62,.4);
+  padding:4px 9px;display:inline-block;margin-bottom:14px;background:rgba(204,255,62,.08);}
+.hero h1{font-size:clamp(40px,5.6vw,66px);line-height:.92;font-weight:700;}
+.hero h1 em{color:var(--green);font-style:normal;}
+.hero p{color:#C4BEE2;font-size:14px;margin-top:14px;max-width:52ch;}
+.hero-m{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);}
+.hm{background:rgba(18,14,42,.72);padding:15px;}
+.hm-v{font-family:'Barlow Condensed';font-weight:700;font-size:38px;line-height:.9;color:var(--green);}
+.hm-k{font-family:'JetBrains Mono';font-size:9px;color:var(--muted);margin-top:7px;text-transform:uppercase;}
+.hm-s{font-size:11px;color:#C4BEE2;margin-top:3px;}
+
+.prov{display:flex;align-items:flex-start;gap:14px;border:1px solid var(--line);background:var(--panel);
+  padding:13px 16px;margin-bottom:14px;backdrop-filter:blur(14px);}
+.prov-i{width:26px;height:26px;border:1px solid var(--green);display:flex;align-items:center;justify-content:center;
+  color:var(--green);font-size:13px;flex-shrink:0;font-family:'JetBrains Mono';}
+.prov-t{font-size:12px;color:var(--muted);line-height:1.6;flex:1;}
+.prov-t b{color:var(--text);}
+.tag{font-family:'JetBrains Mono';font-size:8.5px;padding:2px 7px;border:1px solid;text-transform:uppercase;white-space:nowrap;}
+.tag.v{color:var(--green);border-color:rgba(204,255,62,.45);background:rgba(204,255,62,.08);}
+.tag.d{color:var(--blue);border-color:rgba(37,232,255,.4);background:rgba(37,232,255,.07);}
+
+.mod{background:var(--panel);border:1px solid var(--line);margin-bottom:14px;backdrop-filter:blur(14px);}
+.mod-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap;}
+.mod-h h2{font-size:19px;font-weight:700;}
+.mod-ttl{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
+.mod-ttl .sub{font-size:11px;color:var(--dim);text-transform:none;letter-spacing:0;}
+.mod-meta{display:flex;align-items:center;gap:7px;}
+.chip{font-family:'JetBrains Mono';font-size:9px;color:var(--muted);border:1px solid var(--line-hot);padding:3px 8px;text-transform:uppercase;}
+.mod-b{padding:15px 16px 16px;}
+.mod-b.flush{padding:0;overflow-x:auto;}
+.g2{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+
+table{width:100%;border-collapse:collapse;font-size:12.5px;}
+thead th{text-align:left;font-family:'JetBrains Mono';font-weight:400;font-size:9.5px;color:var(--muted);
+  padding:10px;border-bottom:1px solid var(--line);text-transform:uppercase;}
+th.c,td.c{text-align:center;}
+tbody td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.05);}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:rgba(204,255,62,.055);}
+.rk{font-family:'JetBrains Mono';font-size:11.5px;color:var(--muted);width:26px;position:relative;padding-left:15px!important;}
+.rk::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:18px;}
+.rk.q1::before{background:var(--green);} .rk.q2::before{background:var(--blue);} .rk.rel::before{background:var(--red);}
+.club{display:flex;align-items:center;gap:9px;font-weight:600;font-size:12px;white-space:nowrap;}
+.kit{width:22px;height:22px;flex-shrink:0;}
+.pts{font-family:'Barlow Condensed';font-weight:700;font-size:18px;color:var(--green);}
+.up{color:var(--green);} .dn{color:var(--red);}
+.form{display:flex;gap:3px;}
+.f{width:14px;height:14px;font-size:8px;font-family:'JetBrains Mono';font-weight:700;display:flex;align-items:center;justify-content:center;}
+.f.w{background:var(--green);color:#0A0620;} .f.d{background:var(--line-hot);color:var(--text);} .f.l{background:var(--red);color:#fff;}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-family:'JetBrains Mono';font-size:9px;color:var(--dim);
+  padding:11px 16px;border-top:1px solid var(--line);text-transform:uppercase;}
+.legend span{display:flex;align-items:center;gap:5px;}
+.sw{width:9px;height:9px;}
+
+.pcards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.pc{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.13);background:linear-gradient(168deg,var(--t1),var(--t2) 76%);}
+.pc-por{position:relative;height:142px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;}
+.pc-por svg{width:126px;height:142px;}
+.pc-por::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 52%,var(--t2) 96%);}
+.pc-bd{position:absolute;top:11px;left:11px;z-index:2;}
+.pc-r{font-family:'Barlow Condensed';font-weight:700;font-size:36px;line-height:.85;color:var(--ac);text-shadow:0 2px 10px rgba(0,0,0,.5);}
+.pc-p{font-family:'JetBrains Mono';font-size:8px;color:#D8D3EE;}
+.pc-aw{position:absolute;top:11px;right:11px;z-index:2;font-family:'JetBrains Mono';font-size:9px;padding:3px 8px;
+  border:1px solid var(--ac);color:var(--ac);background:rgba(0,0,0,.35);}
+.pc-i{padding:0 14px 14px;margin-top:-4px;position:relative;z-index:2;}
+.pc-n{text-align:center;font-weight:800;font-size:13.5px;line-height:1.25;}
+.pc-c{display:flex;align-items:center;justify-content:center;gap:5px;font-family:'JetBrains Mono';font-size:8.5px;color:#C4BEE2;margin:4px 0 11px;}
+.pc-c svg{width:13px;height:13px;}
+.cmp-box{border-top:1px solid rgba(255,255,255,.12);border-bottom:1px solid rgba(255,255,255,.12);padding:8px 0;margin-bottom:10px;}
+.cmp{display:flex;align-items:center;justify-content:space-between;font-family:'JetBrains Mono';font-size:9.5px;padding:2px 0;}
+.cmp-k{color:#B6AFD6;} .cmp-n{color:var(--text);margin-left:auto;margin-right:10px;} .cmp-v{color:var(--ac);width:26px;text-align:right;}
+.sl{display:flex;align-items:center;gap:7px;font-size:11px;}
+.sl-k{width:56px;font-family:'JetBrains Mono';font-size:8.5px;color:#B6AFD6;}
+.sl-t{flex:1;height:5px;background:rgba(255,255,255,.14);}
+.sl-f{height:100%;background:var(--ac);}
+.sl-v{width:24px;text-align:right;font-family:'JetBrains Mono';font-size:10.5px;color:var(--ac);}
+
+.lb{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);}
+.lb:last-child{border-bottom:none;}
+.lb-r{font-family:'JetBrains Mono';font-size:10.5px;color:var(--dim);width:16px;}
+.lb-k{width:19px;height:19px;flex-shrink:0;}
+.lb-n{flex:1;font-size:12px;font-weight:600;}
+.lb-n span{display:block;font-family:'JetBrains Mono';font-size:8.5px;color:var(--dim);font-weight:400;}
+.lb-b{width:56px;height:5px;background:var(--panel-3);}
+.lb-b div{height:100%;background:var(--green);}
+.lb-v{font-family:'Barlow Condensed';font-weight:700;font-size:18px;width:30px;text-align:right;color:var(--green);}
+
+.ppg{display:flex;align-items:center;gap:10px;margin-bottom:6px;font-size:11.5px;}
+.ppg-n{width:132px;color:#C4BEE2;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ppg-t{flex:1;height:11px;background:var(--panel-3);display:flex;}
+.ppg-f{height:100%;}
+.ppg-v{font-family:'JetBrains Mono';font-size:10.5px;width:34px;text-align:right;color:var(--muted);}
+
+.tabs{display:flex;gap:2px;background:var(--panel-3);padding:3px;}
+.tab{border:none;background:transparent;color:var(--muted);font-family:'Inter';font-size:11px;font-weight:600;
+  padding:6px 12px;cursor:pointer;text-transform:uppercase;letter-spacing:.03em;}
+.tab:hover{color:var(--text);} .tab.on{background:var(--green);color:#0A0620;}
+.heat{width:100%;border-collapse:separate;border-spacing:2px;min-width:520px;}
+.heat th{font-family:'JetBrains Mono';font-size:8.5px;color:var(--muted);font-weight:400;padding:3px;}
+.heat td.hc{padding:0;}
+.hcell{height:28px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono';font-size:9px;font-weight:700;}
+.h1{background:var(--green);color:#0A0620;} .h3{background:var(--line-hot);color:var(--text);} .h5{background:var(--red);color:#fff;}
+.hcl{font-size:11px;font-weight:600;white-space:nowrap;padding-right:6px;}
+.hcl span{display:flex;align-items:center;gap:7px;}
+
+.ss-g{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:14px;}
+.ss{background:rgba(18,14,42,.8);padding:14px;backdrop-filter:blur(12px);}
+.ss-v{font-family:'Barlow Condensed';font-weight:700;font-size:30px;line-height:1;color:var(--green);}
+.ss-k{font-family:'JetBrains Mono';font-size:8.5px;color:var(--muted);margin-top:6px;text-transform:uppercase;}
+.ss-s{font-size:10.5px;color:#C4BEE2;margin-top:3px;}
+.rec-g{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.rec{background:var(--panel-2);border:1px solid var(--line);padding:14px;}
+.rec-k{font-family:'JetBrains Mono';font-size:8px;color:var(--muted);text-transform:uppercase;}
+.rec-v{font-family:'Barlow Condensed';font-weight:700;font-size:30px;line-height:1;color:var(--green);margin:6px 0 4px;}
+.rec-s{font-size:10.5px;color:#C4BEE2;line-height:1.4;}
+
+.src{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+.src-c{background:var(--panel-2);border:1px solid var(--line);border-left:3px solid var(--green);padding:13px 15px;}
+.src-n{font-weight:700;font-size:12.5px;margin-bottom:4px;}
+.src-u{font-family:'JetBrains Mono';font-size:9px;color:var(--blue);word-break:break-all;display:block;margin-bottom:7px;text-decoration:none;}
+.src-w{font-size:11px;color:var(--muted);line-height:1.5;}
+
+.tag.p{color:var(--amber);border-color:rgba(255,181,36,.4);background:rgba(255,181,36,.08);}
+.tag.n{color:var(--red);border-color:rgba(255,61,139,.45);background:rgba(255,61,139,.08);}
+.wbar{display:flex;height:24px;border:1px solid var(--line);}
+.wseg{display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono';font-size:9px;color:#0A0620;font-weight:700;overflow:hidden;}
+.code{background:rgba(0,0,0,.34);border:1px solid var(--line);border-left:3px solid var(--green);padding:12px 14px;
+  font-family:'JetBrains Mono';font-size:10.5px;color:#C4BEE2;line-height:1.75;overflow-x:auto;white-space:pre;}
+.code b{color:var(--green);font-weight:400;}
+.rd{width:100%;border-collapse:collapse;font-size:12px;min-width:620px;}
+.rd th{text-align:left;font-family:'JetBrains Mono';font-size:9px;color:var(--muted);padding:9px 10px;border-bottom:1px solid var(--line);text-transform:uppercase;}
+.rd td{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,.05);}
+.yes{color:var(--green);font-weight:700;} .no{color:var(--red);font-weight:700;} .soon{color:var(--amber);font-weight:700;}
+.aw-g{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.aw{background:var(--panel-2);border:1px solid var(--line);border-top:3px solid var(--awc);padding:15px;}
+.aw-t{font-family:'JetBrains Mono';font-size:8.5px;color:var(--awc);margin-bottom:12px;}
+.aw-b{display:flex;align-items:center;gap:11px;margin-bottom:11px;}
+.aw-k{width:32px;height:32px;flex-shrink:0;}
+.aw-n{font-weight:800;font-size:13.5px;line-height:1.2;}
+.aw-s{font-size:11px;color:var(--muted);margin-top:2px;}
+.aw-x{font-size:11.5px;color:#C4BEE2;line-height:1.55;border-top:1px solid var(--line);padding-top:10px;}
+@media(max-width:900px){.aw-g{grid-template-columns:1fr;}}
+details.pipe{background:var(--panel);border:1px solid var(--line);padding:16px 18px;backdrop-filter:blur(14px);}
+details.pipe summary{cursor:pointer;font-family:'JetBrains Mono';font-size:12px;color:var(--green);list-style:none;display:flex;align-items:center;gap:8px;}
+details.pipe summary::-webkit-details-marker{display:none;}
+details.pipe summary::before{content:'\25B8';transition:.15s;}
+details.pipe[open] summary::before{transform:rotate(90deg);}
+.pf{display:flex;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap;font-family:'JetBrains Mono';font-size:11px;}
+.pst{background:var(--panel-2);border:1px solid var(--line);padding:8px 12px;color:#C4BEE2;}
+.pst b{color:var(--text);} .par{color:var(--dim);}
+.pn{margin-top:13px;font-size:12px;color:var(--muted);line-height:1.65;max-width:94ch;}
+footer{margin-top:34px;text-align:center;font-family:'JetBrains Mono';font-size:10px;color:var(--dim);line-height:1.9;}
+
+@media(max-width:1000px){
+  .hero-g,.g2,.g3,.src{grid-template-columns:1fr;}
+  .pcards{grid-template-columns:repeat(2,1fr);}
+  .ss-g,.rec-g{grid-template-columns:repeat(2,1fr);}
+}
+@media(max-width:560px){.pcards,.ss-g,.rec-g{grid-template-columns:1fr;}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<path id="js" d="M8 8 L14 5 L20 8 L26 5 L32 8 L34 16 L29 17 L29 35 L11 35 L11 17 L6 16 Z"/></defs>
+<symbol id="k-sun" viewBox="0 0 40 40"><title>Mamelodi Sundowns</title><use href="#js" fill="#F5D02A" stroke="#141414" stroke-width="1.5"/><path d="M15 8h3v27h-3z M22 8h3v27h-3z" fill="#1B4F9E"/></symbol>
+<symbol id="k-pir" viewBox="0 0 40 40"><title>Orlando Pirates</title><use href="#js" fill="#141414" stroke="#F0F0F0" stroke-width="1.5"/><path d="M15 8h3v27h-3z M22 8h3v27h-3z" fill="#F0F0F0"/></symbol>
+<symbol id="k-chi" viewBox="0 0 40 40"><title>Kaizer Chiefs</title><use href="#js" fill="#DDAA22" stroke="#141414" stroke-width="1.5"/><path d="M11 20h18v3H11z" fill="#141414"/></symbol>
+<symbol id="k-ama" viewBox="0 0 40 40"><title>AmaZulu FC</title><use href="#js" fill="#009E5C" stroke="#F0F0F0" stroke-width="1.5"/><path d="M8 8 L14 5 L20 8 L26 5 L32 8 L34 16 L29 17 L11 17 L6 16 Z" fill="#F0F0F0" opacity=".85"/></symbol>
+<symbol id="k-sek" viewBox="0 0 40 40"><title>Sekhukhune United</title><use href="#js" fill="#6E1220" stroke="#F0F0F0" stroke-width="1.5"/><path d="M11 20h18v3H11z" fill="#D3313A"/></symbol>
+<symbol id="k-mil" viewBox="0 0 40 40"><title>Milford FC</title><use href="#js" fill="#F0F0F0" stroke="#141414" stroke-width="1.5"/><path d="M11 20h18v3H11z" fill="#7B1E32"/></symbol>
+<symbol id="k-pol" viewBox="0 0 40 40"><title>Polokwane City</title><use href="#js" fill="#F2761B" stroke="#F0F0F0" stroke-width="1.5"/><path d="M8 8 L14 5 L20 8 L26 5 L32 8 L34 16 L29 17 L11 17 L6 16 Z" fill="#141414" opacity=".85"/></symbol>
+<symbol id="k-dur" viewBox="0 0 40 40"><title>Durban City</title><use href="#js" fill="#1D6FB8" stroke="#F0F0F0" stroke-width="1.5"/><path d="M8 8 L14 5 L20 8 L26 5 L32 8 L34 16 L29 17 L11 17 L6 16 Z" fill="#F0F0F0" opacity=".85"/></symbol>
+<symbol id="k-gal" viewBox="0 0 40 40"><title>TS Galaxy</title><use href="#js" fill="#D32F2F" stroke="#F0F0F0" stroke-width="1.5"/><path d="M15 8h3v27h-3z M22 8h3v27h-3z" fill="#141414"/></symbol>
+<symbol id="k-ste" viewBox="0 0 40 40"><title>Stellenbosch FC</title><use href="#js" fill="#6E1B2E" stroke="#F0F0F0" stroke-width="1.5"/><path d="M11 20h18v3H11z" fill="#D9B23C"/></symbol>
+<symbol id="k-arr" viewBox="0 0 40 40"><title>Golden Arrows</title><use href="#js" fill="#0E8A3E" stroke="#F0F0F0" stroke-width="1.5"/><path d="M11 20h18v3H11z" fill="#F2D024"/></symbol>
+<symbol id="k-chp" viewBox="0 0 40 40"><title>Chippa United</title><use href="#js" fill="#D62828" stroke="#F0F0F0" stroke-width="1.5"/><path d="M8 8 L14 5 L20 8 L26 5 L32 8 L34 16 L29 17 L11 17 L6 16 Z" fill="#1B4E9B" opacity=".85"/></symbol>
+<symbol id="k-ric" viewBox="0 0 40 40"><title>Richards Bay</title><use href="#js" fill="#16497E" stroke="#F0F0F0" stroke-width="1.5"/><path d="M8 8 L14 5 L20 8 L26 5 L32 8 L34 16 L29 17 L11 17 L6 16 Z" fill="#F0F0F0" opacity=".85"/></symbol>
+<symbol id="k-mar" viewBox="0 0 40 40"><title>Marumo Gallants</title><use href="#js" fill="#F0F0F0" stroke="#141414" stroke-width="1.5"/><path d="M15 8h3v27h-3z M22 8h3v27h-3z" fill="#1B4F9C"/></symbol>
+<symbol id="k-siw" viewBox="0 0 40 40"><title>Siwelele FC</title><use href="#js" fill="#0E8A3E" stroke="#F0F0F0" stroke-width="1.5"/><path d="M15 8h3v27h-3z M22 8h3v27h-3z" fill="#F0F0F0"/></symbol>
+<symbol id="k-kru" viewBox="0 0 40 40"><title>Kruger United</title><use href="#js" fill="#1E5AA8" stroke="#F0F0F0" stroke-width="1.5"/><path d="M11 20h18v3H11z" fill="#F2C230"/></symbol>
+</svg>
+
+<nav class="nav"><div class="nav-in">
+  <div class="logo"><div class="logo-m">IQ</div><div class="logo-t">PSL<em>IQ</em></div></div>
+  <div class="nav-l">
+    <a href="#table">Table</a><a href="#impact">IQ Impact Score</a><a href="#leaders">Leaders</a><a href="#cleansheets">Clean Sheets</a><a href="#awards">Awards</a><a href="#roadmap">Roadmap</a>
+    <a href="#advanced">Advanced</a><a href="#quadrant">Attack/Defence</a><a href="#ppg">Points Rate</a>
+    <a href="#discipline">Discipline</a><a href="#form">Form</a><a href="#records">Records</a>
+    <a href="#sources">Sources</a><a href="#pipeline">Pipeline</a>
+  </div>
+  <div class="nav-stamp"><span class="dot"></span>13 SEP 2026</div>
+</div></nav>
+
+<div class="wrap">
+
+<div class="hero">
+  <svg class="hero-bg" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice">
+    <circle cx="1090" cy="130" r="250" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="1.5"/>
+    <circle cx="1090" cy="130" r="165" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="1.5"/>
+    <circle cx="1090" cy="130" r="85" fill="#CCFF3E" opacity=".16"/>
+    <line x1="1090" y1="-130" x2="1090" y2="380" stroke="rgba(255,255,255,.10)" stroke-width="1.5"/>
+  </svg>
+  <div class="hero-g">
+    <div>
+      <div class="kick">BETWAY PREMIERSHIP &middot; 2026/27 &middot; SEPTEMBER EDITION</div>
+      <h1>The numbers<br>behind <em>South<br>African football</em></h1>
+      <p>Every figure on this page is either taken from a named public source or calculated from one. Nothing is estimated, nothing is invented. Sources are listed in full at the bottom.</p>
+    </div>
+    <div class="hero-m">
+      <div class="hm"><div class="hm-v">20</div><div class="hm-k">Sundowns points</div><div class="hm-s">From 8 matches, top of the log</div></div>
+      <div class="hm"><div class="hm-v">0.20</div><div class="hm-k">Pirates conceded / match</div><div class="hm-s">One goal against in five games</div></div>
+      <div class="hm"><div class="hm-v">97</div><div class="hm-k">Top IQ Impact Score</div><div class="hm-s">T. Ngwenya, AmaZulu FC</div></div>
+      <div class="hm"><div class="hm-v">32</div><div class="hm-k">Clean sheets, derived</div><div class="hm-s">From 46 official results</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="ss-g">
+  <div class="ss"><div class="ss-v">7</div><div class="ss-k">Golden boot leader</div><div class="ss-s">T. Ngwenya &middot; AmaZulu FC</div></div>
+  <div class="ss"><div class="ss-v">3</div><div class="ss-k">Assist leader</div><div class="ss-s">T. Matthews &middot; Sundowns</div></div>
+  <div class="ss"><div class="ss-v">152</div><div class="ss-k">Yellow cards</div><div class="ss-s">Plus 5 reds across the league</div></div>
+  <div class="ss"><div class="ss-v">4</div><div class="ss-k">Fewest cards</div><div class="ss-s">Orlando Pirates, cleanest side</div></div>
+</div>
+
+<div class="prov">
+  <div class="prov-i">i</div>
+  <div class="prov-t"><b>How to read the badges.</b> <span class="tag v">Verified</span> means the number is published by a named source below and correct as at 13 September 2026. <span class="tag d">Derived</span> means PSL IQ calculated it from verified numbers &mdash; a per-match rate, a points rate, an index &mdash; using a formula stated on the module. Anything that could not be verified has been left out of this edition rather than estimated, which is why there is no expected-goals, possession or duel data here yet.</div>
+</div>
+
+<!-- ===== TABLE ===== -->
+<div class="mod" id="table">
+  <div class="mod-h">
+    <div class="mod-ttl"><h2>League Table</h2><span class="sub">all 16 clubs, complete</span></div>
+    <div class="mod-meta"><span class="tag v">Verified</span><span class="chip">13 Sep 2026</span></div>
+  </div>
+  <div class="mod-b flush">
+    <table style="min-width:720px">
+      <thead><tr><th>#</th><th>Club</th><th class="c">P</th><th class="c">W</th><th class="c">D</th><th class="c">L</th>
+      <th class="c">GF</th><th class="c">GA</th><th class="c">GD</th><th class="c">Pts</th><th>Last 5</th></tr></thead>
+      <tbody>
+<tr><td class="rk q1">1</td><td><div class="club"><svg class="kit"><use href="#k-sun"/></svg>Mamelodi Sundowns</div></td><td class="c">8</td><td class="c">6</td><td class="c">2</td><td class="c">0</td><td class="c">19</td><td class="c">7</td><td class="c up">+12</td><td class="c pts">20</td><td><div class="form"><span class="f w">W</span><span class="f w">W</span><span class="f w">W</span><span class="f w">W</span><span class="f d">D</span></div></td></tr>
+<tr><td class="rk q1">2</td><td><div class="club"><svg class="kit"><use href="#k-pir"/></svg>Orlando Pirates</div></td><td class="c">5</td><td class="c">4</td><td class="c">1</td><td class="c">0</td><td class="c">12</td><td class="c">1</td><td class="c up">+11</td><td class="c pts">13</td><td><div class="form"><span class="f w">W</span><span class="f d">D</span><span class="f w">W</span><span class="f w">W</span><span class="f w">W</span></div></td></tr>
+<tr><td class="rk q2">3</td><td><div class="club"><svg class="kit"><use href="#k-ama"/></svg>AmaZulu FC</div></td><td class="c">6</td><td class="c">4</td><td class="c">1</td><td class="c">1</td><td class="c">9</td><td class="c">7</td><td class="c up">+2</td><td class="c pts">13</td><td><div class="form"><span class="f d">D</span><span class="f w">W</span><span class="f l">L</span><span class="f w">W</span><span class="f w">W</span></div></td></tr>
+<tr><td class="rk q2">4</td><td><div class="club"><svg class="kit"><use href="#k-chi"/></svg>Kaizer Chiefs</div></td><td class="c">6</td><td class="c">3</td><td class="c">3</td><td class="c">0</td><td class="c">12</td><td class="c">7</td><td class="c up">+5</td><td class="c pts">12</td><td><div class="form"><span class="f w">W</span><span class="f d">D</span><span class="f d">D</span><span class="f w">W</span><span class="f d">D</span></div></td></tr>
+<tr><td class="rk ">5</td><td><div class="club"><svg class="kit"><use href="#k-sek"/></svg>Sekhukhune United</div></td><td class="c">6</td><td class="c">2</td><td class="c">2</td><td class="c">2</td><td class="c">4</td><td class="c">5</td><td class="c dn">&minus;1</td><td class="c pts">8</td><td><div class="form"><span class="f l">L</span><span class="f w">W</span><span class="f l">L</span><span class="f d">D</span><span class="f d">D</span></div></td></tr>
+<tr><td class="rk ">6</td><td><div class="club"><svg class="kit"><use href="#k-mil"/></svg>Milford FC</div></td><td class="c">6</td><td class="c">2</td><td class="c">2</td><td class="c">2</td><td class="c">3</td><td class="c">5</td><td class="c dn">&minus;2</td><td class="c pts">8</td><td><div class="form"><span class="f w">W</span><span class="f w">W</span><span class="f d">D</span><span class="f l">L</span><span class="f d">D</span></div></td></tr>
+<tr><td class="rk ">7</td><td><div class="club"><svg class="kit"><use href="#k-pol"/></svg>Polokwane City</div></td><td class="c">6</td><td class="c">1</td><td class="c">4</td><td class="c">1</td><td class="c">8</td><td class="c">9</td><td class="c dn">&minus;1</td><td class="c pts">7</td><td><div class="form"><span class="f d">D</span><span class="f l">L</span><span class="f d">D</span><span class="f d">D</span><span class="f d">D</span></div></td></tr>
+<tr><td class="rk ">8</td><td><div class="club"><svg class="kit"><use href="#k-dur"/></svg>Durban City</div></td><td class="c">5</td><td class="c">1</td><td class="c">3</td><td class="c">1</td><td class="c">3</td><td class="c">2</td><td class="c up">+1</td><td class="c pts">6</td><td><div class="form"><span class="f l">L</span><span class="f d">D</span><span class="f d">D</span><span class="f w">W</span><span class="f d">D</span></div></td></tr>
+<tr><td class="rk ">9</td><td><div class="club"><svg class="kit"><use href="#k-ste"/></svg>Stellenbosch FC</div></td><td class="c">6</td><td class="c">1</td><td class="c">3</td><td class="c">2</td><td class="c">7</td><td class="c">7</td><td class="c">0</td><td class="c pts">6</td><td><div class="form"><span class="f d">D</span><span class="f w">W</span><span class="f l">L</span><span class="f d">D</span><span class="f d">D</span></div></td></tr>
+<tr><td class="rk ">10</td><td><div class="club"><svg class="kit"><use href="#k-gal"/></svg>TS Galaxy</div></td><td class="c">5</td><td class="c">1</td><td class="c">3</td><td class="c">1</td><td class="c">7</td><td class="c">7</td><td class="c">0</td><td class="c pts">6</td><td><div class="form"><span class="f d">D</span><span class="f l">L</span><span class="f d">D</span><span class="f w">W</span><span class="f d">D</span></div></td></tr>
+<tr><td class="rk ">11</td><td><div class="club"><svg class="kit"><use href="#k-arr"/></svg>Golden Arrows</div></td><td class="c">5</td><td class="c">1</td><td class="c">3</td><td class="c">1</td><td class="c">2</td><td class="c">2</td><td class="c">0</td><td class="c pts">6</td><td><div class="form"><span class="f d">D</span><span class="f d">D</span><span class="f d">D</span><span class="f w">W</span><span class="f l">L</span></div></td></tr>
+<tr><td class="rk ">12</td><td><div class="club"><svg class="kit"><use href="#k-chp"/></svg>Chippa United</div></td><td class="c">6</td><td class="c">0</td><td class="c">5</td><td class="c">1</td><td class="c">3</td><td class="c">6</td><td class="c dn">&minus;3</td><td class="c pts">5</td><td><div class="form"><span class="f d">D</span><span class="f l">L</span><span class="f d">D</span><span class="f d">D</span><span class="f d">D</span></div></td></tr>
+<tr><td class="rk ">13</td><td><div class="club"><svg class="kit"><use href="#k-ric"/></svg>Richards Bay</div></td><td class="c">5</td><td class="c">0</td><td class="c">3</td><td class="c">2</td><td class="c">6</td><td class="c">8</td><td class="c dn">&minus;2</td><td class="c pts">3</td><td><div class="form"><span class="f l">L</span><span class="f d">D</span><span class="f d">D</span><span class="f d">D</span><span class="f l">L</span></div></td></tr>
+<tr><td class="rk ">14</td><td><div class="club"><svg class="kit"><use href="#k-mar"/></svg>Marumo Gallants</div></td><td class="c">6</td><td class="c">0</td><td class="c">2</td><td class="c">4</td><td class="c">5</td><td class="c">11</td><td class="c dn">&minus;6</td><td class="c pts">2</td><td><div class="form"><span class="f l">L</span><span class="f l">L</span><span class="f l">L</span><span class="f d">D</span><span class="f l">L</span></div></td></tr>
+<tr><td class="rk rel">15</td><td><div class="club"><svg class="kit"><use href="#k-siw"/></svg>Siwelele FC</div></td><td class="c">6</td><td class="c">0</td><td class="c">2</td><td class="c">4</td><td class="c">5</td><td class="c">12</td><td class="c dn">&minus;7</td><td class="c pts">2</td><td><div class="form"><span class="f l">L</span><span class="f l">L</span><span class="f d">D</span><span class="f l">L</span><span class="f l">L</span></div></td></tr>
+<tr><td class="rk rel">16</td><td><div class="club"><svg class="kit"><use href="#k-kru"/></svg>Kruger United</div></td><td class="c">5</td><td class="c">0</td><td class="c">1</td><td class="c">4</td><td class="c">2</td><td class="c">11</td><td class="c dn">&minus;9</td><td class="c pts">1</td><td><div class="form"><span class="f l">L</span><span class="f d">D</span><span class="f l">L</span><span class="f l">L</span><span class="f l">L</span></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="legend">
+    <span><span class="sw" style="background:var(--green)"></span>CAF Champions League</span>
+    <span><span class="sw" style="background:var(--blue)"></span>CAF Confederation Cup</span>
+    <span><span class="sw" style="background:var(--red)"></span>Relegation zone</span>
+    <span>Last 5 runs oldest to newest &middot; derived from published results</span>
+  </div>
+</div>
+
+<div class="prov">
+  <div class="prov-i">!</div>
+  <div class="prov-t"><b>Matches played are uneven.</b> Orlando Pirates have played five and Mamelodi Sundowns eight, so the points column flatters the teams who have played more. The Points Rate module below normalises for this &mdash; and it changes the order at the top.</div>
+</div>
+
+<!-- ===== IQ IMPACT SCORE ===== -->
+<div class="mod" id="impact">
+  <div class="mod-h">
+    <div class="mod-ttl"><h2>IQ Impact Score</h2><span class="sub">0&ndash;100 attacking impact, built only from data the PSL actually publishes</span></div>
+    <div class="mod-meta"><span class="tag p">Partial</span><span class="chip">47 players rated</span></div>
+  </div>
+  <div class="mod-b">
+    <div class="prov" style="margin-bottom:16px;background:var(--panel-2)">
+      <div class="prov-i">IQ</div>
+      <div class="prov-t"><b>Designed around the data gap, not in spite of it.</b> Per-appearance rates are impossible for the PSL because
+      appearances are not published per player. The IQ Impact Score sidesteps that by normalising against <b>team games played</b> and
+      <b>team goals scored</b> &mdash; both verified from the league table &mdash; instead of individual minutes. Every component below is
+      computed from a published number, and each is percentile-ranked across all 47 rated players so the scale stays meaningful as the season grows.</div>
+    </div>
+
+    <div class="wbar" style="margin-bottom:14px">
+      <div class="wseg" style="width:40%;background:#CCFF3E">OUTPUT RATE 40</div>
+      <div class="wseg" style="width:30%;background:#FF3D8B;color:#fff">TEAM SHARE 30</div>
+      <div class="wseg" style="width:20%;background:#25E8FF">GOAL THREAT 20</div>
+      <div class="wseg" style="width:10%;background:#9D5CFF;color:#fff">DISC 10</div>
+    </div>
+
+    <div class="code"><b>output rate</b>  = (goals + assists) / team games played     <b>// volume of attacking contribution</b>
+<b>team share</b>   = (goals + assists) / team goals scored     <b>// how central to the side's attack</b>
+<b>goal threat</b>  = goals / team games played                 <b>// finishing, weighted separately</b>
+<b>discipline</b>   = &minus;(yellows + 2&times;reds + 2&times;own goals) / team games  <b>// only where cards are published</b>
+
+<b>IQ Score</b>     = &Sigma;(percentile &times; weight) / &Sigma;(weights present)     <b>// renormalised, never zero-filled</b></div>
+
+    <div style="display:flex;gap:14px;margin:14px 0 4px;flex-wrap:wrap;font-family:'JetBrains Mono';font-size:9.5px;color:var(--muted)">
+      <span><span class="tag v">Verified</span> all four components present</span>
+      <span><span class="tag p">Partial</span> discipline missing, score renormalised over the other three</span>
+      <span><span class="tag n">Null</span> fewer than three components</span>
+    </div>
+  </div>
+</div>
+
+<div class="mod">
+  <div class="mod-h">
+    <div class="mod-ttl"><h2>Standout Performers</h2><span class="sub">top four by IQ Impact Score</span></div>
+    <div class="mod-meta"><span class="tag v">Inputs verified</span><span class="chip">13 Sep 2026</span></div>
+  </div>
+  <div class="mod-b"><div class="pcards">
+      <div class="pc" style="--t1:#2A3A05;--t2:#0B1004;--ac:#CCFF3E">
+        <div class="pc-bd"><div class="pc-r">97</div><div class="pc-p">IQ IMPACT SCORE</div></div>
+        <div class="pc-aw">#1 &middot; PARTIAL</div>
+        <div class="pc-por"><svg viewBox="0 0 126 142" role="img" aria-label="Illustrated portrait in club colours"><path d="M20 142 Q20 102 44 94 L63 90 L82 94 Q106 102 106 142 Z" fill="#009E5C"/><path d="M20 142 Q20 102 44 94 L50 142 Z" fill="#F0F0F0" opacity=".9"/><path d="M106 142 Q106 102 82 94 L76 142 Z" fill="#F0F0F0" opacity=".9"/><path d="M53 91 L63 106 L73 91 L63 87 Z" fill="#F0F0F0"/><path d="M53 73 h20 v19 q-10 8 -20 0 Z" fill="#6B4226"/><ellipse cx="63" cy="49" rx="24" ry="29" fill="#7B4A2A"/><ellipse cx="39" cy="51" rx="4" ry="6" fill="#6B4226"/><ellipse cx="87" cy="51" rx="4" ry="6" fill="#6B4226"/><path d="M39 42 Q40 19 63 19 Q86 19 87 42 Q82 28 63 28 Q44 28 39 42 Z" fill="#18120E"/><path d="M39 42 Q42 32 63 32 Q84 32 87 42 L87 46 Q82 36 63 36 Q44 36 39 46 Z" fill="#241A13"/><path d="M48 47 q6 -3 11 0" stroke="#18120E" stroke-width="2.3" fill="none" stroke-linecap="round"/><path d="M67 47 q6 -3 11 0" stroke="#18120E" stroke-width="2.3" fill="none" stroke-linecap="round"/><ellipse cx="53" cy="54" rx="3.2" ry="3.6" fill="#1A1208"/><ellipse cx="73" cy="54" rx="3.2" ry="3.6" fill="#1A1208"/><path d="M63 57 v8 q-3 3 -6 2" stroke="#6B4226" stroke-width="1.9" fill="none" stroke-linecap="round"/><path d="M56 70 q7 4 14 0" stroke="#3C2214" stroke-width="2.1" fill="none" stroke-linecap="round"/></svg></div>
+        <div class="pc-i"><div class="pc-n">Thandolwenkosi Ngwenya</div>
+          <div class="pc-c"><svg><use href="#k-ama"/></svg>AMAZULU FC</div>
+          <div style="display:flex;gap:5px;justify-content:center;margin-bottom:9px;font-family:'JetBrains Mono';font-size:8.5px;color:#C4BEE2">
+            <span>7G</span><span>&middot;</span><span>0A</span><span>&middot;</span><span>6 TEAM GAMES</span></div>
+          <div style="font-family:'JetBrains Mono';font-size:7.5px;color:#B6AFD6;display:flex;justify-content:space-between;margin-bottom:3px">
+            <span>COMPONENT</span><span>RATE / PCTL</span></div>
+          <div class="cmp-box"><div class="cmp"><span class="cmp-k">OUTPUT</span><span class="cmp-n">1.17</span><span class="cmp-v">99</span></div><div class="cmp"><span class="cmp-k">TEAM SHARE</span><span class="cmp-n">0.78</span><span class="cmp-v">93</span></div><div class="cmp"><span class="cmp-k">GOAL THREAT</span><span class="cmp-n">1.17</span><span class="cmp-v">99</span></div><div class="cmp"><span class="cmp-k">DISCIPLINE</span><span class="cmp-n" style="color:var(--red)">n/p</span><span class="cmp-v" style="color:var(--red)">&mdash;</span></div></div>
+        </div>
+      </div>
+      <div class="pc" style="--t1:#3A0A20;--t2:#12040A;--ac:#FF3D8B">
+        <div class="pc-bd"><div class="pc-r">94</div><div class="pc-p">IQ IMPACT SCORE</div></div>
+        <div class="pc-aw">#2 &middot; PARTIAL</div>
+        <div class="pc-por"><svg viewBox="0 0 126 142" role="img" aria-label="Illustrated portrait in club colours"><path d="M20 142 Q20 102 44 94 L63 90 L82 94 Q106 102 106 142 Z" fill="#D32F2F"/><path d="M50 92 h8 v50 h-8 z M68 92 h8 v50 h-8 z" fill="#141414"/><path d="M53 91 L63 106 L73 91 L63 87 Z" fill="#141414"/><path d="M53 73 h20 v19 q-10 8 -20 0 Z" fill="#54321F"/><ellipse cx="63" cy="49" rx="24" ry="29" fill="#633A22"/><ellipse cx="39" cy="51" rx="4" ry="6" fill="#54321F"/><ellipse cx="87" cy="51" rx="4" ry="6" fill="#54321F"/><ellipse cx="63" cy="24" rx="28" ry="15" fill="#15100C"/><ellipse cx="63" cy="22" rx="23" ry="11" fill="#221812"/><path d="M48 47 q6 -3 11 0" stroke="#18120E" stroke-width="2.3" fill="none" stroke-linecap="round"/><path d="M67 47 q6 -3 11 0" stroke="#18120E" stroke-width="2.3" fill="none" stroke-linecap="round"/><ellipse cx="53" cy="54" rx="3.2" ry="3.6" fill="#1A1208"/><ellipse cx="73" cy="54" rx="3.2" ry="3.6" fill="#1A1208"/><path d="M63 57 v8 q-3 3 -6 2" stroke="#54321F" stroke-width="1.9" fill="none" stroke-linecap="round"/><path d="M56 70 q7 4 14 0" stroke="#3C2214" stroke-width="2.1" fill="none" stroke-linecap="round"/></svg></div>
+        <div class="pc-i"><div class="pc-n">Sepana Victor Letsoalo</div>
+          <div class="pc-c"><svg><use href="#k-gal"/></svg>TS GALAXY</div>
+          <div style="display:flex;gap:5px;justify-content:center;margin-bottom:9px;font-family:'JetBrains Mono';font-size:8.5px;color:#C4BEE2">
+            <span>4G</span><span>&middot;</span><span>0A</span><span>&middot;</span><span>5 TEAM GAMES</span></div>
+          <div style="font-family:'JetBrains Mono';font-size:7.5px;color:#B6AFD6;display:flex;justify-content:space-between;margin-bottom:3px">
+            <span>COMPONENT</span><span>RATE / PCTL</span></div>
+          <div class="cmp-box"><div class="cmp"><span class="cmp-k">OUTPUT</span><span class="cmp-n">0.80</span><span class="cmp-v">96</span></div><div class="cmp"><span class="cmp-k">TEAM SHARE</span><span class="cmp-n">0.57</span><span class="cmp-v">90</span></div><div class="cmp"><span class="cmp-k">GOAL THREAT</span><span class="cmp-n">0.80</span><span class="cmp-v">97</span></div><div class="cmp"><span class="cmp-k">DISCIPLINE</span><span class="cmp-n" style="color:var(--red)">n/p</span><span class="cmp-v" style="color:var(--red)">&mdash;</span></div></div>
+        </div>
+      </div>
+      <div class="pc" style="--t1:#052C36;--t2:#040F13;--ac:#25E8FF">
+        <div class="pc-bd"><div class="pc-r">89</div><div class="pc-p">IQ IMPACT SCORE</div></div>
+        <div class="pc-aw">#3 &middot; PARTIAL</div>
+        <div class="pc-por"><svg viewBox="0 0 126 142" role="img" aria-label="Illustrated portrait in club colours"><path d="M20 142 Q20 102 44 94 L63 90 L82 94 Q106 102 106 142 Z" fill="#16497E"/><path d="M20 142 Q20 102 44 94 L50 142 Z" fill="#F0F0F0" opacity=".9"/><path d="M106 142 Q106 102 82 94 L76 142 Z" fill="#F0F0F0" opacity=".9"/><path d="M53 91 L63 106 L73 91 L63 87 Z" fill="#F0F0F0"/><path d="M53 73 h20 v19 q-10 8 -20 0 Z" fill="#6E4426"/><ellipse cx="63" cy="49" rx="24" ry="29" fill="#8A5A32"/><ellipse cx="39" cy="51" rx="4" ry="6" fill="#6E4426"/><ellipse cx="87" cy="51" rx="4" ry="6" fill="#6E4426"/><path d="M39 43 Q40 20 63 20 Q86 20 87 43 Q80 29 63 29 Q46 29 39 43 Z" fill="#120E0A"/><path d="M41 59 Q42 80 63 82 Q84 80 85 59 Q84 73 63 75 Q42 73 41 59 Z" fill="#120E0A" opacity=".9"/><path d="M48 47 q6 -3 11 0" stroke="#18120E" stroke-width="2.3" fill="none" stroke-linecap="round"/><path d="M67 47 q6 -3 11 0" stroke="#18120E" stroke-width="2.3" fill="none" stroke-linecap="round"/><ellipse cx="53" cy="54" rx="3.2" ry="3.6" fill="#1A1208"/><ellipse cx="73" cy="54" rx="3.2" ry="3.6" fill="#1A1208"/><path d="M63 57 v8 q-3 3 -6 2" stroke="#6E4426" stroke-width="1.9" fill="none" stroke-linecap="round"/><path d="M56 70 q7 4 14 0" stroke="#3C2214" stroke-width="2.1" fill="none" stroke-linecap="round"/></svg></div>
+        <div class="pc-i"><div class="pc-n">N. Xulu</div>
+          <div class="pc-c"><svg><use href="#k-ric"/></svg>RICHARDS BAY</div>
+          <div style="display:flex;gap:5px;justify-content:center;margin-bottom:9px;font-family:'JetBrains Mono';font-size:8.5px;color:#C4BEE2">
+            <span>3G</span><span>&middot;</span><span>0A</span><span>&middot;</span><span>5 TEAM GAMES</span></div>
+          <div style="font-family:'JetBrains Mono';font-size:7.5px;color:#B6AFD6;display:flex;justify-content:space-between;margin-bottom:3px">
+            <span>COMPONENT</span><span>RATE / PCTL</span></div>
+          <div class="cmp-box"><div class="cmp"><span class="cmp-k">OUTPUT</span><span class="cmp-n">0.60</span><span class="cmp-v">87</span></div><div class="cmp"><span class="cmp-k">TEAM SHARE</span><span class="cmp-n">0.50</span><span class="cmp-v">87</span></div><div class="cmp"><span class="cmp-k">GOAL THREAT</span><span class="cmp-n">0.60</span><span class="cmp-v">95</span></div><div class="cmp"><span class="cmp-k">DISCIPLINE</span><span class="cmp-n" style="color:var(--red)">n/p</span><span class="cmp-v" style="color:var(--red)">&mdash;</span></div></div>
+        </div>
+      </div>
+      <div class="pc" style="--t1:#2B1C46;--t2:#0D0718;--ac:#9D5CFF">
+        <div class="pc-bd"><div class="pc-r">86</div><div class="pc-p">IQ IMPACT SCORE</div></div>
+        <div class="pc-aw">#4 &middot; PARTIAL</div>
+        <div class="pc-por"><svg viewBox="0 0 126 142" role="img" aria-label="Illustrated portrait in club colours"><path d="M20 142 Q20 102 44 94 L63 90 L82 94 Q106 102 106 142 Z" fill="#141414"/><path d="M50 92 h8 v50 h-8 z M68 92 h8 v50 h-8 z" fill="#F0F0F0"/><path d="M53 91 L63 106 L73 91 L63 87 Z" fill="#F0F0F0"/><path d="M53 73 h20 v19 q-10 8 -20 0 Z" fill="#5F3A22"/><ellipse cx="63" cy="49" rx="24" ry="29" fill="#6E4426"/><ellipse cx="39" cy="51" rx="4" ry="6" fill="#5F3A22"/><ellipse cx="87" cy="51" rx="4" ry="6" fill="#5F3A22"/><path d="M38 43 Q39 18 63 17 Q87 18 88 43 Q84 26 63 25 Q42 26 38 43 Z" fill="#161009"/><g stroke="#2C2016" stroke-width="1.9" stroke-linecap="round" fill="none"><path d="M44 41 Q47 24 57 20"/><path d="M51 39 Q54 22 62 19"/><path d="M63 38 Q63 22 64 19"/><path d="M76 39 Q73 22 65 19"/><path d="M83 41 Q80 24 69 20"/></g><path d="M48 47 q6 -3 11 0" stroke="#18120E" stroke-width="2.3" fill="none" stroke-linecap="round"/><path d="M67 47 q6 -3 11 0" stroke="#18120E" stroke-width="2.3" fill="none" stroke-linecap="round"/><ellipse cx="53" cy="54" rx="3.2" ry="3.6" fill="#1A1208"/><ellipse cx="73" cy="54" rx="3.2" ry="3.6" fill="#1A1208"/><path d="M63 57 v8 q-3 3 -6 2" stroke="#5F3A22" stroke-width="1.9" fill="none" stroke-linecap="round"/><path d="M56 70 q7 4 14 0" stroke="#3C2214" stroke-width="2.1" fill="none" stroke-linecap="round"/></svg></div>
+        <div class="pc-i"><div class="pc-n">Oswin Appollis</div>
+          <div class="pc-c"><svg><use href="#k-pir"/></svg>ORLANDO PIRATES</div>
+          <div style="display:flex;gap:5px;justify-content:center;margin-bottom:9px;font-family:'JetBrains Mono';font-size:8.5px;color:#C4BEE2">
+            <span>2G</span><span>&middot;</span><span>2A</span><span>&middot;</span><span>5 TEAM GAMES</span></div>
+          <div style="font-family:'JetBrains Mono';font-size:7.5px;color:#B6AFD6;display:flex;justify-content:space-between;margin-bottom:3px">
+            <span>COMPONENT</span><span>RATE / PCTL</span></div>
+          <div class="cmp-box"><div class="cmp"><span class="cmp-k">OUTPUT</span><span class="cmp-n">0.80</span><span class="cmp-v">96</span></div><div class="cmp"><span class="cmp-k">TEAM SHARE</span><span class="cmp-n">0.33</span><span class="cmp-v">74</span></div><div class="cmp"><span class="cmp-k">GOAL THREAT</span><span class="cmp-n">0.40</span><span class="cmp-v">82</span></div><div class="cmp"><span class="cmp-k">DISCIPLINE</span><span class="cmp-n" style="color:var(--red)">n/p</span><span class="cmp-v" style="color:var(--red)">&mdash;</span></div></div>
+        </div>
+      </div>
+  </div></div>
+  <div class="legend">
+    <span>Each card shows the raw rate and its percentile rank across all rated players</span>
+    <span>n/p = not published &middot; discipline weight is redistributed, not assumed zero</span>
+    <span>Portraits are original illustrations in club colours, not photographs</span>
+  </div>
+</div>
+
+<div class="g2">
+  <div class="mod">
+    <div class="mod-h"><div class="mod-ttl"><h2>IQ Impact Leaderboard</h2><span class="sub">top 15 of 47</span></div><span class="tag p">Partial</span></div>
+    <div class="mod-b">
+<div class="lb"><div class="lb-r">1</div><svg class="lb-k"><use href="#k-ama"/></svg><div class="lb-n">Thandolwenkosi Ngwenya<span>AMAZULU FC &middot; 7G 0A &middot; PARTIAL</span></div><div class="lb-b"><div style="width:97%"></div></div><div class="lb-v">97</div></div>
+<div class="lb"><div class="lb-r">2</div><svg class="lb-k"><use href="#k-gal"/></svg><div class="lb-n">Sepana Victor Letsoalo<span>TS GALAXY &middot; 4G 0A &middot; PARTIAL</span></div><div class="lb-b"><div style="width:94%"></div></div><div class="lb-v">94</div></div>
+<div class="lb"><div class="lb-r">3</div><svg class="lb-k"><use href="#k-ric"/></svg><div class="lb-n">N. Xulu<span>RICHARDS BAY &middot; 3G 0A &middot; PARTIAL</span></div><div class="lb-b"><div style="width:89%"></div></div><div class="lb-v">89</div></div>
+<div class="lb"><div class="lb-r">4</div><svg class="lb-k"><use href="#k-pir"/></svg><div class="lb-n">Oswin Appollis<span>ORLANDO PIRATES &middot; 2G 2A &middot; PARTIAL</span></div><div class="lb-b"><div style="width:86%"></div></div><div class="lb-v">86</div></div>
+<div class="lb"><div class="lb-r">5</div><svg class="lb-k"><use href="#k-ste"/></svg><div class="lb-n">Q. Plaatjies<span>STELLENBOSCH FC &middot; 3G 0A &middot; PARTIAL</span></div><div class="lb-b"><div style="width:85%"></div></div><div class="lb-v">85</div></div>
+<div class="lb"><div class="lb-r">6</div><svg class="lb-k"><use href="#k-chi"/></svg><div class="lb-n">Lebohang Maboe<span>KAIZER CHIEFS &middot; 2G 2A &middot; PARTIAL</span></div><div class="lb-b"><div style="width:81%"></div></div><div class="lb-v">81</div></div>
+<div class="lb"><div class="lb-r">7</div><svg class="lb-k"><use href="#k-arr"/></svg><div class="lb-n">S. Dion<span>GOLDEN ARROWS &middot; 2G 0A &middot; PARTIAL</span></div><div class="lb-b"><div style="width:81%"></div></div><div class="lb-v">81</div></div>
+<div class="lb"><div class="lb-r">8</div><svg class="lb-k"><use href="#k-kru"/></svg><div class="lb-n">K. Ndlovu<span>KRUGER UNITED &middot; 2G 0A &middot; PARTIAL</span></div><div class="lb-b"><div style="width:81%"></div></div><div class="lb-v">81</div></div>
+<div class="lb"><div class="lb-r">9</div><svg class="lb-k"><use href="#k-chi"/></svg><div class="lb-n">W. Duba<span>KAIZER CHIEFS &middot; 3G 0A &middot; PARTIAL</span></div><div class="lb-b"><div style="width:76%"></div></div><div class="lb-v">76</div></div>
+<div class="lb"><div class="lb-r">10</div><svg class="lb-k"><use href="#k-pir"/></svg><div class="lb-n">Boitumelo Radiopane<span>ORLANDO PIRATES &middot; 2G 1A &middot; PARTIAL</span></div><div class="lb-b"><div style="width:76%"></div></div><div class="lb-v">76</div></div>
+<div class="lb"><div class="lb-r">11</div><svg class="lb-k"><use href="#k-sun"/></svg><div class="lb-n">Tashreeq Matthews<span>MAMELODI SUNDOWNS &middot; 2G 3A &middot; PARTIAL</span></div><div class="lb-b"><div style="width:75%"></div></div><div class="lb-v">75</div></div>
+<div class="lb"><div class="lb-r">12</div><svg class="lb-k"><use href="#k-sun"/></svg><div class="lb-n">Brayan León Muñiz<span>MAMELODI SUNDOWNS &middot; 3G 1A &middot; PARTIAL</span></div><div class="lb-b"><div style="width:69%"></div></div><div class="lb-v">69</div></div>
+<div class="lb"><div class="lb-r">13</div><svg class="lb-k"><use href="#k-arr"/></svg><div class="lb-n">Philani Khumalo<span>GOLDEN ARROWS &middot; 0G 2A &middot; PARTIAL</span></div><div class="lb-b"><div style="width:67%"></div></div><div class="lb-v">67</div></div>
+<div class="lb"><div class="lb-r">14</div><svg class="lb-k"><use href="#k-mar"/></svg><div class="lb-n">M. Ndlovu<span>MARUMO GALLANTS &middot; 2G 0A &middot; PARTIAL</span></div><div class="lb-b"><div style="width:65%"></div></div><div class="lb-v">65</div></div>
+<div class="lb"><div class="lb-r">15</div><svg class="lb-k"><use href="#k-pir"/></svg><div class="lb-n">Ghamphani Lungu<span>ORLANDO PIRATES &middot; 2G 0A &middot; PARTIAL</span></div><div class="lb-b"><div style="width:62%"></div></div><div class="lb-v">62</div></div>
+      <div style="margin-top:12px;font-family:'JetBrains Mono';font-size:8.5px;color:var(--dim)">&#9888; = SOURCE CONFLICT ON CLUB, SEE NOTE BELOW</div>
+    </div>
+  </div>
+  <div class="mod">
+    <div class="mod-h"><div class="mod-ttl"><h2>Score Distribution</h2><span class="sub">all 47 rated players</span></div><span class="tag d">Derived</span></div>
+    <div class="mod-b">
+      <div style="display:flex;gap:4px;align-items:flex-end;height:150px">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px"><span style="font-family:'JetBrains Mono';font-size:8.5px;color:var(--muted)">1</span><div style="width:100%;height:13px;background:#FF3D8B"></div><span style="font-family:'JetBrains Mono';font-size:7.5px;color:var(--dim)">0</span></div><div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px"><span style="font-family:'JetBrains Mono';font-size:8.5px;color:var(--muted)">5</span><div style="width:100%;height:68px;background:#FF3D8B"></div><span style="font-family:'JetBrains Mono';font-size:7.5px;color:var(--dim)">10</span></div><div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px"><span style="font-family:'JetBrains Mono';font-size:8.5px;color:var(--muted)">5</span><div style="width:100%;height:68px;background:#FF3D8B"></div><span style="font-family:'JetBrains Mono';font-size:7.5px;color:var(--dim)">20</span></div><div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px"><span style="font-family:'JetBrains Mono';font-size:8.5px;color:var(--muted)">8</span><div style="width:100%;height:110px;background:#FF3D8B"></div><span style="font-family:'JetBrains Mono';font-size:7.5px;color:var(--dim)">30</span></div><div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px"><span style="font-family:'JetBrains Mono';font-size:8.5px;color:var(--muted)">5</span><div style="width:100%;height:68px;background:#9D5CFF"></div><span style="font-family:'JetBrains Mono';font-size:7.5px;color:var(--dim)">40</span></div><div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px"><span style="font-family:'JetBrains Mono';font-size:8.5px;color:var(--muted)">5</span><div style="width:100%;height:68px;background:#9D5CFF"></div><span style="font-family:'JetBrains Mono';font-size:7.5px;color:var(--dim)">50</span></div><div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px"><span style="font-family:'JetBrains Mono';font-size:8.5px;color:var(--muted)">7</span><div style="width:100%;height:96px;background:#9D5CFF"></div><span style="font-family:'JetBrains Mono';font-size:7.5px;color:var(--dim)">60</span></div><div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px"><span style="font-family:'JetBrains Mono';font-size:8.5px;color:var(--muted)">3</span><div style="width:100%;height:41px;background:#CCFF3E"></div><span style="font-family:'JetBrains Mono';font-size:7.5px;color:var(--dim)">70</span></div><div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px"><span style="font-family:'JetBrains Mono';font-size:8.5px;color:var(--muted)">6</span><div style="width:100%;height:82px;background:#CCFF3E"></div><span style="font-family:'JetBrains Mono';font-size:7.5px;color:var(--dim)">80</span></div><div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px"><span style="font-family:'JetBrains Mono';font-size:8.5px;color:var(--muted)">2</span><div style="width:100%;height:27px;background:#CCFF3E"></div><span style="font-family:'JetBrains Mono';font-size:7.5px;color:var(--dim)">90</span></div>
+      </div>
+      <div style="margin-top:14px;font-size:11.5px;color:var(--muted);line-height:1.6">
+        Scores run from 7 to 97. The curve is deliberately spread rather than clustered &mdash; percentile ranking guarantees the
+        full range is used, so the metric keeps discriminating even with only six matchdays of data.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="prov">
+  <div class="prov-i">&#9888;</div>
+  <div class="prov-t"><b>Two limitations stated plainly.</b> First, normalising by team games rather than appearances means a player who
+  missed matches is measured against games he did not play, so squad players are understated &mdash; the score reads as impact on the
+  team's season, not per-match quality. Second, cards are published only for the three players on the disciplinary leaderboard, so
+  almost every score carries the PARTIAL badge with the discipline weight redistributed across the other three components.
+  One more flag: <b>R. Daniels</b> appears as Polokwane City on SuperSport and Stellenbosch FC on LiveScore. Rather than guess, both records
+  are kept separate and marked as an unresolved identity conflict.</div>
+</div>
+
+<!-- ===== LEADERS ===== -->
+<div class="g3" id="leaders">
+  <div class="mod">
+    <div class="mod-h"><div class="mod-ttl"><h2>Golden Boot</h2><span class="sub">league goals</span></div><span class="tag v">Verified</span></div>
+    <div class="mod-b">
+<div class="lb"><div class="lb-r">1</div><svg class="lb-k"><use href="#k-ama"/></svg><div class="lb-n">Thandolwenkosi Ngwenya<span>AMAZULU FC</span></div><div class="lb-b"><div style="width:100%"></div></div><div class="lb-v">7</div></div>
+<div class="lb"><div class="lb-r">2</div><svg class="lb-k"><use href="#k-gal"/></svg><div class="lb-n">Sepana Victor Letsoalo<span>TS GALAXY</span></div><div class="lb-b"><div style="width:57%"></div></div><div class="lb-v">4</div></div>
+<div class="lb"><div class="lb-r">3</div><svg class="lb-k"><use href="#k-sun"/></svg><div class="lb-n">Brayan León Muñiz<span>MAMELODI SUNDOWNS</span></div><div class="lb-b"><div style="width:43%"></div></div><div class="lb-v">3</div></div>
+<div class="lb"><div class="lb-r">3</div><svg class="lb-k"><use href="#k-chi"/></svg><div class="lb-n">W. Duba<span>KAIZER CHIEFS</span></div><div class="lb-b"><div style="width:43%"></div></div><div class="lb-v">3</div></div>
+<div class="lb"><div class="lb-r">3</div><svg class="lb-k"><use href="#k-ste"/></svg><div class="lb-n">Q. Plaatjies<span>STELLENBOSCH FC</span></div><div class="lb-b"><div style="width:43%"></div></div><div class="lb-v">3</div></div>
+<div class="lb"><div class="lb-r">3</div><svg class="lb-k"><use href="#k-ric"/></svg><div class="lb-n">N. Xulu<span>RICHARDS BAY</span></div><div class="lb-b"><div style="width:43%"></div></div><div class="lb-v">3</div></div>
+      <div style="margin-top:12px;font-family:'JetBrains Mono';font-size:9px;color:var(--dim)">SOURCE: SUPERSPORT &middot; 13 SEP 2026</div>
+    </div>
+  </div>
+  <div class="mod">
+    <div class="mod-h"><div class="mod-ttl"><h2>Assists</h2><span class="sub">league assists</span></div><span class="tag v">Verified</span></div>
+    <div class="mod-b">
+<div class="lb"><div class="lb-r">1</div><svg class="lb-k"><use href="#k-sun"/></svg><div class="lb-n">Tashreeq Matthews<span>MAMELODI SUNDOWNS</span></div><div class="lb-b"><div style="width:100%"></div></div><div class="lb-v">3</div></div>
+<div class="lb"><div class="lb-r">2</div><svg class="lb-k"><use href="#k-chi"/></svg><div class="lb-n">Lebohang Maboe<span>KAIZER CHIEFS</span></div><div class="lb-b"><div style="width:67%"></div></div><div class="lb-v">2</div></div>
+<div class="lb"><div class="lb-r">2</div><svg class="lb-k"><use href="#k-pir"/></svg><div class="lb-n">Oswin Appollis<span>ORLANDO PIRATES</span></div><div class="lb-b"><div style="width:67%"></div></div><div class="lb-v">2</div></div>
+<div class="lb"><div class="lb-r">2</div><svg class="lb-k"><use href="#k-pol"/></svg><div class="lb-n">Giovanni Philander<span>POLOKWANE CITY</span></div><div class="lb-b"><div style="width:67%"></div></div><div class="lb-v">2</div></div>
+<div class="lb"><div class="lb-r">2</div><svg class="lb-k"><use href="#k-pir"/></svg><div class="lb-n">Lebone Seema<span>ORLANDO PIRATES</span></div><div class="lb-b"><div style="width:67%"></div></div><div class="lb-v">2</div></div>
+<div class="lb"><div class="lb-r">2</div><svg class="lb-k"><use href="#k-ric"/></svg><div class="lb-n">Moses Mburu<span>RICHARDS BAY</span></div><div class="lb-b"><div style="width:67%"></div></div><div class="lb-v">2</div></div>
+      <div style="margin-top:12px;font-family:'JetBrains Mono';font-size:9px;color:var(--dim)">SOURCE: LIVESCORE &middot; 13 SEP 2026</div>
+    </div>
+  </div>
+  <div class="mod">
+    <div class="mod-h"><div class="mod-ttl"><h2>Clean Sheets</h2><span class="sub">team shut-outs</span></div><span class="tag d">Derived</span></div>
+    <div class="mod-b">
+      <div class="lb"><div class="lb-r">1</div><svg class="lb-k"><use href="#k-pir"/></svg><div class="lb-n">Orlando Pirates<span>5 PLAYED &middot; 1 CONCEDED</span></div><div class="lb-b"><div style="width:100%"></div></div><div class="lb-v">4</div></div>
+      <div class="lb"><div class="lb-r">1</div><svg class="lb-k"><use href="#k-arr"/></svg><div class="lb-n">Golden Arrows<span>5 PLAYED &middot; 2 CONCEDED</span></div><div class="lb-b"><div style="width:100%"></div></div><div class="lb-v">4</div></div>
+      <div class="lb"><div class="lb-r">3</div><svg class="lb-k"><use href="#k-dur"/></svg><div class="lb-n">Durban City<span>5 PLAYED &middot; 2 CONCEDED</span></div><div class="lb-b"><div style="width:75%"></div></div><div class="lb-v">3</div></div>
+      <div class="lb"><div class="lb-r">3</div><svg class="lb-k"><use href="#k-sek"/></svg><div class="lb-n">Sekhukhune United<span>6 PLAYED &middot; 5 CONCEDED</span></div><div class="lb-b"><div style="width:75%"></div></div><div class="lb-v">3</div></div>
+      <div class="lb"><div class="lb-r">3</div><svg class="lb-k"><use href="#k-mil"/></svg><div class="lb-n">Milford FC<span>6 PLAYED &middot; 5 CONCEDED</span></div><div class="lb-b"><div style="width:75%"></div></div><div class="lb-v">3</div></div>
+      <div style="margin-top:12px;font-family:'JetBrains Mono';font-size:8.5px;color:var(--dim)">DERIVED FROM 46 OFFICIAL RESULTS &middot; FULL TABLE BELOW</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CLEAN SHEETS ===== -->
+<div class="mod" id="cleansheets">
+  <div class="mod-h">
+    <div class="mod-ttl"><h2>Defensive Record</h2><span class="sub">clean sheets, blanks drawn and goals conceded, all 16 clubs</span></div>
+    <div class="mod-meta"><span class="tag d">Derived</span><span class="chip">From 46 official results</span></div>
+  </div>
+  <div class="mod-b flush">
+    <table style="min-width:760px">
+      <thead><tr><th>Club</th><th class="c">P</th><th class="c">Clean Sheets</th><th class="c">CS&nbsp;%</th>
+      <th class="c">Failed to Score</th><th class="c">GA</th><th class="c">GA / Match</th><th>Shut-outs</th></tr></thead>
+      <tbody>
+<tr><td><div class="club"><svg class="kit"><use href="#k-pir"/></svg>Orlando Pirates</div></td><td class="c">5</td><td class="c pts">4</td><td class="c mono">80%</td><td class="c">0</td><td class="c">1</td><td class="c mono">0.20</td><td><div class="lb-b" style="width:90px"><div style="width:100%"></div></div></td></tr><tr><td><div class="club"><svg class="kit"><use href="#k-arr"/></svg>Golden Arrows</div></td><td class="c">5</td><td class="c pts">4</td><td class="c mono">80%</td><td class="c">3</td><td class="c">2</td><td class="c mono">0.40</td><td><div class="lb-b" style="width:90px"><div style="width:100%"></div></div></td></tr><tr><td><div class="club"><svg class="kit"><use href="#k-dur"/></svg>Durban City</div></td><td class="c">5</td><td class="c pts">3</td><td class="c mono">60%</td><td class="c">3</td><td class="c">2</td><td class="c mono">0.40</td><td><div class="lb-b" style="width:90px"><div style="width:75%"></div></div></td></tr><tr><td><div class="club"><svg class="kit"><use href="#k-sek"/></svg>Sekhukhune United</div></td><td class="c">6</td><td class="c pts">3</td><td class="c mono">50%</td><td class="c">3</td><td class="c">5</td><td class="c mono">0.83</td><td><div class="lb-b" style="width:90px"><div style="width:75%"></div></div></td></tr><tr><td><div class="club"><svg class="kit"><use href="#k-mil"/></svg>Milford FC</div></td><td class="c">6</td><td class="c pts">3</td><td class="c mono">50%</td><td class="c">4</td><td class="c">5</td><td class="c mono">0.83</td><td><div class="lb-b" style="width:90px"><div style="width:75%"></div></div></td></tr><tr><td><div class="club"><svg class="kit"><use href="#k-sun"/></svg>Mamelodi Sundowns</div></td><td class="c">8</td><td class="c pts">3</td><td class="c mono">38%</td><td class="c">0</td><td class="c">7</td><td class="c mono">0.88</td><td><div class="lb-b" style="width:90px"><div style="width:75%"></div></div></td></tr><tr><td><div class="club"><svg class="kit"><use href="#k-ama"/></svg>AmaZulu FC</div></td><td class="c">6</td><td class="c pts">3</td><td class="c mono">50%</td><td class="c">0</td><td class="c">7</td><td class="c mono">1.17</td><td><div class="lb-b" style="width:90px"><div style="width:75%"></div></div></td></tr><tr><td><div class="club"><svg class="kit"><use href="#k-chp"/></svg>Chippa United</div></td><td class="c">6</td><td class="c pts">2</td><td class="c mono">33%</td><td class="c">3</td><td class="c">6</td><td class="c mono">1.00</td><td><div class="lb-b" style="width:90px"><div style="width:50%"></div></div></td></tr><tr><td><div class="club"><svg class="kit"><use href="#k-gal"/></svg>TS Galaxy</div></td><td class="c">5</td><td class="c pts">2</td><td class="c mono">40%</td><td class="c">2</td><td class="c">7</td><td class="c mono">1.40</td><td><div class="lb-b" style="width:90px"><div style="width:50%"></div></div></td></tr><tr><td><div class="club"><svg class="kit"><use href="#k-chi"/></svg>Kaizer Chiefs</div></td><td class="c">6</td><td class="c pts">1</td><td class="c mono">17%</td><td class="c">0</td><td class="c">7</td><td class="c mono">1.17</td><td><div class="lb-b" style="width:90px"><div style="width:25%"></div></div></td></tr><tr><td><div class="club"><svg class="kit"><use href="#k-ste"/></svg>Stellenbosch FC</div></td><td class="c">6</td><td class="c pts">1</td><td class="c mono">17%</td><td class="c">3</td><td class="c">7</td><td class="c mono">1.17</td><td><div class="lb-b" style="width:90px"><div style="width:25%"></div></div></td></tr><tr><td><div class="club"><svg class="kit"><use href="#k-pol"/></svg>Polokwane City</div></td><td class="c">6</td><td class="c pts">1</td><td class="c mono">17%</td><td class="c">2</td><td class="c">9</td><td class="c mono">1.50</td><td><div class="lb-b" style="width:90px"><div style="width:25%"></div></div></td></tr><tr><td><div class="club"><svg class="kit"><use href="#k-mar"/></svg>Marumo Gallants</div></td><td class="c">6</td><td class="c pts">1</td><td class="c mono">17%</td><td class="c">3</td><td class="c">11</td><td class="c mono">1.83</td><td><div class="lb-b" style="width:90px"><div style="width:25%"></div></div></td></tr><tr><td><div class="club"><svg class="kit"><use href="#k-kru"/></svg>Kruger United</div></td><td class="c">5</td><td class="c pts">1</td><td class="c mono">20%</td><td class="c">3</td><td class="c">11</td><td class="c mono">2.20</td><td><div class="lb-b" style="width:90px"><div style="width:25%"></div></div></td></tr><tr><td><div class="club"><svg class="kit"><use href="#k-ric"/></svg>Richards Bay</div></td><td class="c">5</td><td class="c pts">0</td><td class="c mono">0%</td><td class="c">0</td><td class="c">8</td><td class="c mono">1.60</td><td><div class="lb-b" style="width:90px"><div style="width:0%"></div></div></td></tr><tr><td><div class="club"><svg class="kit"><use href="#k-siw"/></svg>Siwelele FC</div></td><td class="c">6</td><td class="c pts">0</td><td class="c mono">0%</td><td class="c">3</td><td class="c">12</td><td class="c mono">2.00</td><td><div class="lb-b" style="width:90px"><div style="width:0%"></div></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="legend">
+    <span>A clean sheet is any match where the opponent scored zero &mdash; counted directly from results, not scraped</span>
+    <span>Failed to Score counts matches where the club itself was blanked</span>
+    <span>32 clean sheets across 46 matches</span>
+  </div>
+</div>
+
+<div class="prov">
+  <div class="prov-i">&#10003;</div>
+  <div class="prov-t"><b>Reconciliation passed on all 16 clubs.</b> Every one of the 46 played matches was re-aggregated from scratch and
+  checked against the official PSL log: matches played, won, drawn, lost, goals for and goals against agree exactly for every club.
+  That is what makes the derived columns here trustworthy &mdash; clean sheets were never published anywhere, they were computed, and the
+  computation is provably consistent with the league's own numbers. It also independently confirms the earlier report that Orlando Pirates
+  and Golden Arrows lead the league on four clean sheets each.</div>
+</div>
+
+<!-- ===== AWARDS ===== -->
+<div class="mod" id="awards">
+  <div class="mod-h">
+    <div class="mod-ttl"><h2>Betway Premiership Monthly Awards</h2><span class="sub">August 2026 &mdash; the season's first</span></div>
+    <div class="mod-meta"><span class="tag v">Official</span><span class="chip">PSL.co.za</span></div>
+  </div>
+  <div class="mod-b">
+    <div class="aw-g">
+      <div class="aw" style="--awc:#CCFF3E">
+        <div class="aw-t">PLAYER OF THE MONTH</div>
+        <div class="aw-b"><svg class="aw-k"><use href="#k-ama"/></svg>
+          <div><div class="aw-n">Thandolwenkosi Ngwenya</div><div class="aw-s">AmaZulu FC</div></div></div>
+        <div class="aw-x">Five goals in four matches. The 23-year-old Zimbabwe international edged out Victor Letsoalo and Lebone Seema.</div>
+      </div>
+      <div class="aw" style="--awc:#25E8FF">
+        <div class="aw-t">COACH OF THE MONTH</div>
+        <div class="aw-b"><svg class="aw-k"><use href="#k-pir"/></svg>
+          <div><div class="aw-n">Abdeslam Ouaddou</div><div class="aw-s">Orlando Pirates</div></div></div>
+        <div class="aw-x">Three wins and a draw from the champions' opening four matches, continuing from his May award last season.</div>
+      </div>
+      <div class="aw" style="--awc:#FF3D8B">
+        <div class="aw-t">GOAL OF THE MONTH</div>
+        <div class="aw-b"><svg class="aw-k"><use href="#k-sun"/></svg>
+          <div><div class="aw-n">Brayan Le&oacute;n</div><div class="aw-s">Mamelodi Sundowns</div></div></div>
+        <div class="aw-x">A clinical volley against AmaZulu, beating team-mate Teboho Mokoena's free kick and Vincent Pule's strike for Siwelele.</div>
+      </div>
+    </div>
+  </div>
+  <div class="legend"><span>Selected by a panel of PSL media-accredited judges on 7 September 2026</span></div>
+</div>
+
+<!-- ===== ADVANCED ===== -->
+<div class="mod" id="advanced">
+  <div class="mod-h">
+    <div class="mod-ttl"><h2>Advanced Team Stats</h2><span class="sub">scoring rates, discipline and match tempo</span></div>
+    <div class="mod-meta"><span class="tag v">Verified</span><span class="tag d">Derived</span></div>
+  </div>
+  <div class="mod-b flush">
+    <table style="min-width:900px">
+      <thead><tr><th>Club</th><th class="c">P</th><th class="c">GF</th><th class="c">GA</th><th class="c">GD</th>
+      <th class="c">GF / Match</th><th class="c">GA / Match</th><th class="c">Pts / Match</th>
+      <th class="c">Yellow</th><th class="c">Red</th><th class="c">Cards / Match</th><th class="c">Goals / Match</th></tr></thead>
+      <tbody>
+<tr><td><div class="club"><svg class="kit"><use href="#k-sun"/></svg>Mamelodi Sundowns</div></td><td class="c">8</td><td class="c">19</td><td class="c">7</td><td class="c up">+12</td><td class="c mono">2.38</td><td class="c mono">0.88</td><td class="c mono">2.50</td><td class="c">16</td><td class="c">0</td><td class="c mono">2.00</td><td class="c mono">3.25</td></tr>
+<tr><td><div class="club"><svg class="kit"><use href="#k-pir"/></svg>Orlando Pirates</div></td><td class="c">5</td><td class="c">12</td><td class="c">1</td><td class="c up">+11</td><td class="c mono">2.40</td><td class="c mono">0.20</td><td class="c mono">2.60</td><td class="c">4</td><td class="c">0</td><td class="c mono">0.80</td><td class="c mono">2.60</td></tr>
+<tr><td><div class="club"><svg class="kit"><use href="#k-ama"/></svg>AmaZulu FC</div></td><td class="c">6</td><td class="c">9</td><td class="c">7</td><td class="c up">+2</td><td class="c mono">1.50</td><td class="c mono">1.17</td><td class="c mono">2.17</td><td class="c">8</td><td class="c">0</td><td class="c mono">1.33</td><td class="c mono">2.67</td></tr>
+<tr><td><div class="club"><svg class="kit"><use href="#k-chi"/></svg>Kaizer Chiefs</div></td><td class="c">6</td><td class="c">12</td><td class="c">7</td><td class="c up">+5</td><td class="c mono">2.00</td><td class="c mono">1.17</td><td class="c mono">2.00</td><td class="c">10</td><td class="c">0</td><td class="c mono">1.67</td><td class="c mono">3.17</td></tr>
+<tr><td><div class="club"><svg class="kit"><use href="#k-sek"/></svg>Sekhukhune United</div></td><td class="c">6</td><td class="c">4</td><td class="c">5</td><td class="c dn">&minus;1</td><td class="c mono">0.67</td><td class="c mono">0.83</td><td class="c mono">1.33</td><td class="c">15</td><td class="c">0</td><td class="c mono">2.50</td><td class="c mono">1.50</td></tr>
+<tr><td><div class="club"><svg class="kit"><use href="#k-mil"/></svg>Milford FC</div></td><td class="c">6</td><td class="c">3</td><td class="c">5</td><td class="c dn">&minus;2</td><td class="c mono">0.50</td><td class="c mono">0.83</td><td class="c mono">1.33</td><td class="c">5</td><td class="c"><span style="color:var(--red)">1</span></td><td class="c mono">1.00</td><td class="c mono">1.33</td></tr>
+<tr><td><div class="club"><svg class="kit"><use href="#k-pol"/></svg>Polokwane City</div></td><td class="c">6</td><td class="c">8</td><td class="c">9</td><td class="c dn">&minus;1</td><td class="c mono">1.33</td><td class="c mono">1.50</td><td class="c mono">1.17</td><td class="c">10</td><td class="c">0</td><td class="c mono">1.67</td><td class="c mono">2.83</td></tr>
+<tr><td><div class="club"><svg class="kit"><use href="#k-dur"/></svg>Durban City</div></td><td class="c">5</td><td class="c">3</td><td class="c">2</td><td class="c up">+1</td><td class="c mono">0.60</td><td class="c mono">0.40</td><td class="c mono">1.20</td><td class="c">6</td><td class="c">0</td><td class="c mono">1.20</td><td class="c mono">1.00</td></tr>
+<tr><td><div class="club"><svg class="kit"><use href="#k-ste"/></svg>Stellenbosch FC</div></td><td class="c">6</td><td class="c">7</td><td class="c">7</td><td class="c">0</td><td class="c mono">1.17</td><td class="c mono">1.17</td><td class="c mono">1.00</td><td class="c">14</td><td class="c">0</td><td class="c mono">2.33</td><td class="c mono">2.33</td></tr>
+<tr><td><div class="club"><svg class="kit"><use href="#k-gal"/></svg>TS Galaxy</div></td><td class="c">5</td><td class="c">7</td><td class="c">7</td><td class="c">0</td><td class="c mono">1.40</td><td class="c mono">1.40</td><td class="c mono">1.20</td><td class="c">7</td><td class="c"><span style="color:var(--red)">1</span></td><td class="c mono">1.60</td><td class="c mono">2.80</td></tr>
+<tr><td><div class="club"><svg class="kit"><use href="#k-arr"/></svg>Golden Arrows</div></td><td class="c">5</td><td class="c">2</td><td class="c">2</td><td class="c">0</td><td class="c mono">0.40</td><td class="c mono">0.40</td><td class="c mono">1.20</td><td class="c">5</td><td class="c">0</td><td class="c mono">1.00</td><td class="c mono">0.80</td></tr>
+<tr><td><div class="club"><svg class="kit"><use href="#k-chp"/></svg>Chippa United</div></td><td class="c">6</td><td class="c">3</td><td class="c">6</td><td class="c dn">&minus;3</td><td class="c mono">0.50</td><td class="c mono">1.00</td><td class="c mono">0.83</td><td class="c">11</td><td class="c">0</td><td class="c mono">1.83</td><td class="c mono">1.50</td></tr>
+<tr><td><div class="club"><svg class="kit"><use href="#k-ric"/></svg>Richards Bay</div></td><td class="c">5</td><td class="c">6</td><td class="c">8</td><td class="c dn">&minus;2</td><td class="c mono">1.20</td><td class="c mono">1.60</td><td class="c mono">0.60</td><td class="c">8</td><td class="c">0</td><td class="c mono">1.60</td><td class="c mono">2.80</td></tr>
+<tr><td><div class="club"><svg class="kit"><use href="#k-mar"/></svg>Marumo Gallants</div></td><td class="c">6</td><td class="c">5</td><td class="c">11</td><td class="c dn">&minus;6</td><td class="c mono">0.83</td><td class="c mono">1.83</td><td class="c mono">0.33</td><td class="c">10</td><td class="c"><span style="color:var(--red)">1</span></td><td class="c mono">1.83</td><td class="c mono">2.67</td></tr>
+<tr><td><div class="club"><svg class="kit"><use href="#k-siw"/></svg>Siwelele FC</div></td><td class="c">6</td><td class="c">5</td><td class="c">12</td><td class="c dn">&minus;7</td><td class="c mono">0.83</td><td class="c mono">2.00</td><td class="c mono">0.33</td><td class="c">10</td><td class="c"><span style="color:var(--red)">1</span></td><td class="c mono">1.83</td><td class="c mono">2.83</td></tr>
+<tr><td><div class="club"><svg class="kit"><use href="#k-kru"/></svg>Kruger United</div></td><td class="c">5</td><td class="c">2</td><td class="c">11</td><td class="c dn">&minus;9</td><td class="c mono">0.40</td><td class="c mono">2.20</td><td class="c mono">0.20</td><td class="c">13</td><td class="c"><span style="color:var(--red)">1</span></td><td class="c mono">2.80</td><td class="c mono">2.60</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="legend">
+    <span>P, GF, GA, Yellow and Red are verified</span>
+    <span>All per-match columns are derived by division</span>
+    <span>Goals / Match counts both sides' goals &mdash; a proxy for how open a team's games are</span>
+  </div>
+</div>
+
+<!-- ===== QUADRANT ===== -->
+<div class="mod" id="quadrant">
+  <div class="mod-h">
+    <div class="mod-ttl"><h2>Attack vs Defence</h2><span class="sub">goals scored against goals conceded, per match</span></div>
+    <div class="mod-meta"><span class="tag d">Derived</span></div>
+  </div>
+  <div class="mod-b">
+    <svg viewBox="0 0 460 240" width="100%" style="max-height:420px">
+      <line x1="40" y1="112" x2="440" y2="112" stroke="rgba(255,255,255,.18)" stroke-width="1" stroke-dasharray="4 4"/>
+      <line x1="215" y1="18" x2="215" y2="208" stroke="rgba(255,255,255,.18)" stroke-width="1" stroke-dasharray="4 4"/>
+      <line x1="40" y1="208" x2="440" y2="208" stroke="rgba(255,255,255,.12)"/>
+      <line x1="40" y1="18" x2="40" y2="208" stroke="rgba(255,255,255,.12)"/>
+      <text x="240" y="230" fill="#9A92BC" font-family="JetBrains Mono" font-size="8.5" text-anchor="middle">GOALS SCORED PER MATCH &rarr;</text>
+      <text x="24" y="112" fill="#9A92BC" font-family="JetBrains Mono" font-size="8.5" text-anchor="middle" transform="rotate(-90 24 112)">&larr; FEWER CONCEDED</text>
+<circle cx="387" cy="136" r="6" fill="#F5D02A" opacity=".9"/>
+<text x="377" y="139" fill="#C4BEE2" font-family="Inter" font-size="9" font-weight="700" text-anchor="end">Sundowns</text>
+<circle cx="391" cy="185" r="6" fill="#F0F0F0" opacity=".9"/>
+<text x="381" y="188" fill="#C4BEE2" font-family="Inter" font-size="9" font-weight="700" text-anchor="end">Orlando Pirates</text>
+<circle cx="259" cy="115" r="6" fill="#009E5C" opacity=".9"/>
+<text x="269" y="118" fill="#C4BEE2" font-family="Inter" font-size="9" font-weight="700" text-anchor="start">AmaZulu</text>
+<circle cx="332" cy="115" r="6" fill="#DDAA22" opacity=".9"/>
+<text x="322" y="118" fill="#C4BEE2" font-family="Inter" font-size="9" font-weight="700" text-anchor="end">Kaizer Chiefs</text>
+<circle cx="137" cy="139" r="6" fill="#6E1220" opacity=".9"/>
+<text x="147" y="142" fill="#C4BEE2" font-family="Inter" font-size="9" font-weight="700" text-anchor="start">Sekhukhune</text>
+<circle cx="113" cy="139" r="6" fill="#F0F0F0" opacity=".9"/>
+<text x="123" y="142" fill="#C4BEE2" font-family="Inter" font-size="9" font-weight="700" text-anchor="start">Milford</text>
+<circle cx="235" cy="91" r="6" fill="#F2761B" opacity=".9"/>
+<text x="245" y="94" fill="#C4BEE2" font-family="Inter" font-size="9" font-weight="700" text-anchor="start">Polokwane</text>
+<circle cx="128" cy="171" r="6" fill="#1D6FB8" opacity=".9"/>
+<text x="138" y="174" fill="#C4BEE2" font-family="Inter" font-size="9" font-weight="700" text-anchor="start">Durban</text>
+<circle cx="211" cy="115" r="6" fill="#6E1B2E" opacity=".9"/>
+<text x="221" y="118" fill="#C4BEE2" font-family="Inter" font-size="9" font-weight="700" text-anchor="start">Stellenbosch</text>
+<circle cx="245" cy="98" r="6" fill="#D32F2F" opacity=".9"/>
+<text x="255" y="101" fill="#C4BEE2" font-family="Inter" font-size="9" font-weight="700" text-anchor="start">TS Galaxy</text>
+<circle cx="98" cy="171" r="6" fill="#0E8A3E" opacity=".9"/>
+<text x="108" y="174" fill="#C4BEE2" font-family="Inter" font-size="9" font-weight="700" text-anchor="start">Golden Arrows</text>
+<circle cx="113" cy="127" r="6" fill="#D62828" opacity=".9"/>
+<text x="123" y="130" fill="#C4BEE2" font-family="Inter" font-size="9" font-weight="700" text-anchor="start">Chippa</text>
+<circle cx="215" cy="83" r="6" fill="#16497E" opacity=".9"/>
+<text x="225" y="86" fill="#C4BEE2" font-family="Inter" font-size="9" font-weight="700" text-anchor="start">Richards Bay</text>
+<circle cx="162" cy="66" r="6" fill="#F0F0F0" opacity=".9"/>
+<text x="172" y="69" fill="#C4BEE2" font-family="Inter" font-size="9" font-weight="700" text-anchor="start">Marumo Gallants</text>
+<circle cx="162" cy="54" r="6" fill="#0E8A3E" opacity=".9"/>
+<text x="172" y="57" fill="#C4BEE2" font-family="Inter" font-size="9" font-weight="700" text-anchor="start">Siwelele</text>
+<circle cx="98" cy="40" r="6" fill="#1E5AA8" opacity=".9"/>
+<text x="108" y="43" fill="#C4BEE2" font-family="Inter" font-size="9" font-weight="700" text-anchor="start">Kruger</text>
+    </svg>
+  </div>
+  <div class="legend"><span>Top right is strong at both ends &middot; bottom left is struggling at both</span><span>Plotted from verified goals and matches played</span></div>
+</div>
+
+<!-- ===== PPG ===== -->
+<div class="mod" id="ppg">
+  <div class="mod-h">
+    <div class="mod-ttl"><h2>Points Rate</h2><span class="sub">points per match &mdash; the table with games played stripped out</span></div>
+    <div class="mod-meta"><span class="tag d">Derived</span></div>
+  </div>
+  <div class="mod-b">
+<div class="ppg"><span class="ppg-n">Mamelodi Sundowns</span><span class="ppg-t"><span class="ppg-f" style="width:96.2%;background:#F5D02A"></span></span><span class="ppg-v">2.50</span></div>
+<div class="ppg"><span class="ppg-n">Orlando Pirates</span><span class="ppg-t"><span class="ppg-f" style="width:100.0%;background:#F0F0F0"></span></span><span class="ppg-v">2.60</span></div>
+<div class="ppg"><span class="ppg-n">AmaZulu FC</span><span class="ppg-t"><span class="ppg-f" style="width:83.3%;background:#009E5C"></span></span><span class="ppg-v">2.17</span></div>
+<div class="ppg"><span class="ppg-n">Kaizer Chiefs</span><span class="ppg-t"><span class="ppg-f" style="width:76.9%;background:#DDAA22"></span></span><span class="ppg-v">2.00</span></div>
+<div class="ppg"><span class="ppg-n">Sekhukhune United</span><span class="ppg-t"><span class="ppg-f" style="width:51.3%;background:#6E1220"></span></span><span class="ppg-v">1.33</span></div>
+<div class="ppg"><span class="ppg-n">Milford FC</span><span class="ppg-t"><span class="ppg-f" style="width:51.3%;background:#F0F0F0"></span></span><span class="ppg-v">1.33</span></div>
+<div class="ppg"><span class="ppg-n">Polokwane City</span><span class="ppg-t"><span class="ppg-f" style="width:44.9%;background:#F2761B"></span></span><span class="ppg-v">1.17</span></div>
+<div class="ppg"><span class="ppg-n">Durban City</span><span class="ppg-t"><span class="ppg-f" style="width:46.2%;background:#1D6FB8"></span></span><span class="ppg-v">1.20</span></div>
+<div class="ppg"><span class="ppg-n">Stellenbosch FC</span><span class="ppg-t"><span class="ppg-f" style="width:38.5%;background:#6E1B2E"></span></span><span class="ppg-v">1.00</span></div>
+<div class="ppg"><span class="ppg-n">TS Galaxy</span><span class="ppg-t"><span class="ppg-f" style="width:46.2%;background:#D32F2F"></span></span><span class="ppg-v">1.20</span></div>
+<div class="ppg"><span class="ppg-n">Golden Arrows</span><span class="ppg-t"><span class="ppg-f" style="width:46.2%;background:#0E8A3E"></span></span><span class="ppg-v">1.20</span></div>
+<div class="ppg"><span class="ppg-n">Chippa United</span><span class="ppg-t"><span class="ppg-f" style="width:32.1%;background:#D62828"></span></span><span class="ppg-v">0.83</span></div>
+<div class="ppg"><span class="ppg-n">Richards Bay</span><span class="ppg-t"><span class="ppg-f" style="width:23.1%;background:#16497E"></span></span><span class="ppg-v">0.60</span></div>
+<div class="ppg"><span class="ppg-n">Marumo Gallants</span><span class="ppg-t"><span class="ppg-f" style="width:12.8%;background:#F0F0F0"></span></span><span class="ppg-v">0.33</span></div>
+<div class="ppg"><span class="ppg-n">Siwelele FC</span><span class="ppg-t"><span class="ppg-f" style="width:12.8%;background:#0E8A3E"></span></span><span class="ppg-v">0.33</span></div>
+<div class="ppg"><span class="ppg-n">Kruger United</span><span class="ppg-t"><span class="ppg-f" style="width:7.7%;background:#1E5AA8"></span></span><span class="ppg-v">0.20</span></div>
+  </div>
+  <div class="legend"><span>Pirates lead on points per match despite sitting second on the table</span></div>
+</div>
+
+<!-- ===== DISCIPLINE ===== -->
+<div class="mod" id="discipline">
+  <div class="mod-h">
+    <div class="mod-ttl"><h2>Discipline</h2><span class="sub">yellow and red cards by club</span></div>
+    <div class="mod-meta"><span class="tag v">Verified</span></div>
+  </div>
+  <div class="mod-b">
+<div class="ppg"><span class="ppg-n">Mamelodi Sundowns</span><span class="ppg-t"><span class="ppg-f" style="width:100.0%;background:var(--amber)"></span><span class="ppg-f" style="width:0.0%;background:var(--red)"></span></span><span class="ppg-v">16</span></div>
+<div class="ppg"><span class="ppg-n">Sekhukhune United</span><span class="ppg-t"><span class="ppg-f" style="width:93.8%;background:var(--amber)"></span><span class="ppg-f" style="width:0.0%;background:var(--red)"></span></span><span class="ppg-v">15</span></div>
+<div class="ppg"><span class="ppg-n">Stellenbosch FC</span><span class="ppg-t"><span class="ppg-f" style="width:87.5%;background:var(--amber)"></span><span class="ppg-f" style="width:0.0%;background:var(--red)"></span></span><span class="ppg-v">14</span></div>
+<div class="ppg"><span class="ppg-n">Kruger United</span><span class="ppg-t"><span class="ppg-f" style="width:81.2%;background:var(--amber)"></span><span class="ppg-f" style="width:6.2%;background:var(--red)"></span></span><span class="ppg-v">14</span></div>
+<div class="ppg"><span class="ppg-n">Chippa United</span><span class="ppg-t"><span class="ppg-f" style="width:68.8%;background:var(--amber)"></span><span class="ppg-f" style="width:0.0%;background:var(--red)"></span></span><span class="ppg-v">11</span></div>
+<div class="ppg"><span class="ppg-n">Marumo Gallants</span><span class="ppg-t"><span class="ppg-f" style="width:62.5%;background:var(--amber)"></span><span class="ppg-f" style="width:6.2%;background:var(--red)"></span></span><span class="ppg-v">11</span></div>
+<div class="ppg"><span class="ppg-n">Siwelele FC</span><span class="ppg-t"><span class="ppg-f" style="width:62.5%;background:var(--amber)"></span><span class="ppg-f" style="width:6.2%;background:var(--red)"></span></span><span class="ppg-v">11</span></div>
+<div class="ppg"><span class="ppg-n">Kaizer Chiefs</span><span class="ppg-t"><span class="ppg-f" style="width:62.5%;background:var(--amber)"></span><span class="ppg-f" style="width:0.0%;background:var(--red)"></span></span><span class="ppg-v">10</span></div>
+<div class="ppg"><span class="ppg-n">Polokwane City</span><span class="ppg-t"><span class="ppg-f" style="width:62.5%;background:var(--amber)"></span><span class="ppg-f" style="width:0.0%;background:var(--red)"></span></span><span class="ppg-v">10</span></div>
+<div class="ppg"><span class="ppg-n">AmaZulu FC</span><span class="ppg-t"><span class="ppg-f" style="width:50.0%;background:var(--amber)"></span><span class="ppg-f" style="width:0.0%;background:var(--red)"></span></span><span class="ppg-v">8</span></div>
+<div class="ppg"><span class="ppg-n">TS Galaxy</span><span class="ppg-t"><span class="ppg-f" style="width:43.8%;background:var(--amber)"></span><span class="ppg-f" style="width:6.2%;background:var(--red)"></span></span><span class="ppg-v">8</span></div>
+<div class="ppg"><span class="ppg-n">Richards Bay</span><span class="ppg-t"><span class="ppg-f" style="width:50.0%;background:var(--amber)"></span><span class="ppg-f" style="width:0.0%;background:var(--red)"></span></span><span class="ppg-v">8</span></div>
+<div class="ppg"><span class="ppg-n">Milford FC</span><span class="ppg-t"><span class="ppg-f" style="width:31.2%;background:var(--amber)"></span><span class="ppg-f" style="width:6.2%;background:var(--red)"></span></span><span class="ppg-v">6</span></div>
+<div class="ppg"><span class="ppg-n">Durban City</span><span class="ppg-t"><span class="ppg-f" style="width:37.5%;background:var(--amber)"></span><span class="ppg-f" style="width:0.0%;background:var(--red)"></span></span><span class="ppg-v">6</span></div>
+<div class="ppg"><span class="ppg-n">Golden Arrows</span><span class="ppg-t"><span class="ppg-f" style="width:31.2%;background:var(--amber)"></span><span class="ppg-f" style="width:0.0%;background:var(--red)"></span></span><span class="ppg-v">5</span></div>
+<div class="ppg"><span class="ppg-n">Orlando Pirates</span><span class="ppg-t"><span class="ppg-f" style="width:25.0%;background:var(--amber)"></span><span class="ppg-f" style="width:0.0%;background:var(--red)"></span></span><span class="ppg-v">4</span></div>
+  </div>
+  <div class="legend"><span><span class="sw" style="background:var(--amber)"></span>Yellow</span><span><span class="sw" style="background:var(--red)"></span>Red</span><span>Source: LiveScore team stats</span></div>
+</div>
+
+<!-- ===== FORM ===== -->
+<div class="mod" id="form">
+  <div class="mod-h">
+    <div class="mod-ttl"><h2>Form Heatmap</h2><span class="sub">last five results, oldest to newest</span></div>
+    <div class="mod-meta"><span class="tag v">Verified</span></div>
+  </div>
+  <div class="mod-b" style="overflow-x:auto">
+    <table class="heat"><thead><tr><th></th><th>&minus;5</th><th>&minus;4</th><th>&minus;3</th><th>&minus;2</th><th>LAST</th><th>RUN</th></tr></thead>
+    <tbody id="heatBody"></tbody></table>
+  </div>
+  <div class="legend"><span>Derived from published match results</span><span>RUN counts points taken from the last five</span></div>
+</div>
+
+<!-- ===== RECORDS ===== -->
+<div class="mod" id="records">
+  <div class="mod-h">
+    <div class="mod-ttl"><h2>Season So Far</h2><span class="sub">every figure computed from the 46 played matches</span></div>
+    <div class="mod-meta"><span class="tag d">Derived</span><span class="chip">2026/27</span></div>
+  </div>
+  <div class="mod-b"><div class="rec-g">
+    <div class="rec"><div class="rec-k">Matches played</div><div class="rec-v">46</div><div class="rec-s">107 goals &middot; 2.33 per match</div></div>
+    <div class="rec"><div class="rec-k">Biggest win</div><div class="rec-v">0&ndash;4</div><div class="rec-s">Kruger United vs Orlando Pirates</div></div>
+    <div class="rec"><div class="rec-k">Highest scoring</div><div class="rec-v">5&ndash;2</div><div class="rec-s">Mamelodi Sundowns vs AmaZulu FC</div></div>
+    <div class="rec"><div class="rec-k">Draws</div><div class="rec-v">20</div><div class="rec-s">43% of all matches &mdash; a stalemate-heavy start</div></div>
+    <div class="rec"><div class="rec-k">Goalless draws</div><div class="rec-v">8</div><div class="rec-s">17% of matches finished 0&ndash;0</div></div>
+    <div class="rec"><div class="rec-k">Clean sheets</div><div class="rec-v">32</div><div class="rec-s">Across 92 team-matches</div></div>
+    <div class="rec"><div class="rec-k">Home wins</div><div class="rec-v">16</div><div class="rec-s">Against 10 away wins</div></div>
+    <div class="rec"><div class="rec-k">Best defence</div><div class="rec-v">0.20</div><div class="rec-s">Orlando Pirates conceded per match</div></div>
+  </div></div>
+  <div class="legend"><span>Nothing here was scraped as a finished statistic &mdash; all of it is aggregated from match results</span></div>
+</div>
+
+<!-- ===== ROADMAP ===== -->
+<div class="mod" id="roadmap">
+  <div class="mod-h">
+    <div class="mod-ttl"><h2>Score Roadmap</h2><span class="sub">what each new input unlocks</span></div>
+    <div class="mod-meta"><span class="chip">v1 live &middot; v2 scoped</span></div>
+  </div>
+  <div class="mod-b flush">
+    <table class="rd">
+      <thead><tr><th>Input</th><th>Status</th><th>Where it lives</th><th>What it adds to the score</th></tr></thead>
+      <tbody>
+        <tr><td>Goals</td><td class="yes">LIVE</td><td style="color:var(--muted)">SuperSport, Fantasy PSL</td><td style="color:var(--muted)">Output rate, goal threat, team share</td></tr>
+        <tr><td>Assists</td><td class="yes">LIVE</td><td style="color:var(--muted)">LiveScore, Fantasy PSL</td><td style="color:var(--muted)">Output rate, team share</td></tr>
+        <tr><td>Team games &amp; goals</td><td class="yes">LIVE</td><td style="color:var(--muted)">League table</td><td style="color:var(--muted)">Both normalisers</td></tr>
+        <tr><td>Cards, all players</td><td class="soon">PARTIAL</td><td style="color:var(--muted)">LiveScore top 3 only &middot; Fantasy PSL full</td><td style="color:var(--muted)">Lifts most players from PARTIAL to VERIFIED</td></tr>
+        <tr><td>Appearances</td><td class="soon">NEXT</td><td style="color:var(--muted)">Fantasy PSL &mdash; 60-minute rule implies per-match appearance data</td><td style="color:var(--muted)">Swaps team games for true per-appearance rates, and adds availability</td></tr>
+        <tr><td>Position (GK/DEF/MID/FWD)</td><td class="soon">NEXT</td><td style="color:var(--muted)">Fantasy PSL squad selector</td><td style="color:var(--muted)">Percentile within position, not across the whole league &mdash; the single biggest fairness upgrade</td></tr>
+        <tr><td>Clean sheets, team</td><td class="yes">LIVE</td><td style="color:var(--muted)">Derived from psl.co.za results</td><td style="color:var(--muted)">Full defensive module, no scrape needed</td></tr>
+<tr><td>Clean sheets, per player</td><td class="soon">NEXT</td><td style="color:var(--muted)">Fantasy PSL stats tab</td><td style="color:var(--muted)">Needs the starting keeper per match to attribute</td></tr>
+        <tr><td>xG / xA</td><td class="soon">BONUS</td><td style="color:var(--muted)">Fantasy PSL stats tab</td><td style="color:var(--muted)">Separates finishing from chance quality &mdash; treat with care, provenance unclear</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="legend"><span>Fantasy PSL renders its stats client-side &mdash; Playwright or Selenium, not requests, for these four</span></div>
+</div>
+
+<!-- ===== SOURCES ===== -->
+<div class="mod" id="sources">
+  <div class="mod-h">
+    <div class="mod-ttl"><h2>Sources</h2><span class="sub">where every figure came from</span></div>
+    <div class="mod-meta"><span class="chip">Fetched 13 Sep 2026</span></div>
+  </div>
+  <div class="mod-b"><div class="src">
+    <div class="src-c"><div class="src-n">SuperSport &mdash; Top Players</div>
+      <a class="src-u" href="https://supersport.com/football/tour/betway-premiership/topplayers">supersport.com/football/tour/betway-premiership/topplayers</a>
+      <div class="src-w">Current-season goalscorers, full list to one goal. The only one of the four sources carrying complete 2026/27 scoring data.</div></div>
+    <div class="src-c"><div class="src-n">LiveScore &mdash; Player Stats</div>
+      <a class="src-u" href="https://www.livescore.com/en/football/south-africa/premier-league/stats/">livescore.com/en/football/south-africa/premier-league/stats/</a>
+      <div class="src-w">Current-season assists, own goals, goals conceded by keeper, and player yellow cards.</div></div>
+    <div class="src-c"><div class="src-n">LiveScore &mdash; Team Stats</div>
+      <a class="src-u" href="https://www.livescore.com/en/football/south-africa/premier-league/stats/teams/">livescore.com/en/football/south-africa/premier-league/stats/teams/</a>
+      <div class="src-w">Yellow and red cards for all 16 clubs, plus team goals scored and conceded used to cross-check the table.</div></div>
+    <div class="src-c"><div class="src-n">DailySports &mdash; PSL Table</div>
+      <a class="src-u" href="https://dailysports.net/tournaments/south-africa-premier-soccer-league/table/">dailysports.net/tournaments/south-africa-premier-soccer-league/table/</a>
+      <div class="src-w">Complete 16-club standings with played, won, drawn, lost, goals for and against. Match-by-match results used to derive the last-five form strings.</div></div>
+    <div class="src-c"><div class="src-n">Wikipedia &mdash; 2025/26 Premiership</div>
+      <a class="src-u" href="https://en.wikipedia.org/wiki/2025%E2%80%9326_South_African_Premiership">en.wikipedia.org/wiki/2025-26_South_African_Premiership</a>
+      <div class="src-w">Last season's final records: champions, total goals, biggest wins, longest runs and the record attendance.</div></div>
+    <div class="src-c"><div class="src-n">PSL.co.za &mdash; Official</div>
+      <a class="src-u" href="https://www.psl.co.za/matchcentre?type=results">psl.co.za/matchcentre</a>
+      <div class="src-w">The league's own site. Supplied all 46 match results used to derive clean sheets, failed-to-score and season records, plus the official log used to reconcile every club, and the August Monthly Awards. Now the primary source.</div></div>
+    <div class="src-c" style="border-left-color:var(--amber)"><div class="src-n">Fantasy PSL &mdash; Stats</div>
+      <a class="src-u" href="https://www.fantasypsl.co.za/">fantasypsl.co.za</a>
+      <div class="src-w">Confirms Goals, Assists, Clean Sheets, G+A, xG/xA and Cards tabs plus GK/DEF/MID/FWD positions and a 60-minute appearance rule for all 16 clubs. Values render client-side, so a plain fetch returns the shell &mdash; it is the primary target for the next scraper build, not a source for this edition.</div></div>
+    <div class="src-c" style="border-left-color:var(--red)"><div class="src-n">Checked but not used</div>
+      <div class="src-w"><b>ESPN Africa</b> &mdash; its season selector still reads 2025-26 with no 2026/27 option, so it returns last season's figures. <b>Transfermarkt</b> &mdash; blocks automated fetching outright, so nothing could be read from it; the clean-sheet data it hosts was derived from official results instead. <b>Scoresway</b> &mdash; the 2026/27 page exists but its stats tables are rendered in JavaScript and return nothing to a fetcher. Both are worth revisiting once the scraper runs in a real browser.</div></div>
+  </div></div>
+  <div class="legend"><span>Figures correct at time of fetch &middot; matches were still being played on 13 Sep</span></div>
+</div>
+
+<!-- ===== PIPELINE ===== -->
+<div id="pipeline">
+  <details class="pipe" open>
+    <summary>How PSL IQ is built &mdash; the pipeline behind it</summary>
+    <div class="pf">
+      <div class="pst"><b>Extract</b> &mdash; scrape SuperSport, LiveScore, DailySports</div><div class="par">&rarr;</div>
+      <div class="pst"><b>Validate</b> &mdash; cross-check GF/GA totals, W+D+L=P, 3W+D=Pts</div><div class="par">&rarr;</div>
+      <div class="pst"><b>Transform</b> &mdash; pandas: per-match rates, form, Impact Index</div><div class="par">&rarr;</div>
+      <div class="pst"><b>Tag</b> &mdash; verified or derived, per field</div><div class="par">&rarr;</div>
+      <div class="pst"><b>Load</b> &mdash; dated JSON snapshot to the repo</div><div class="par">&rarr;</div>
+      <div class="pst"><b>Orchestrate</b> &mdash; GitHub Actions, monthly</div><div class="par">&rarr;</div>
+      <div class="pst"><b>Serve</b> &mdash; GitHub Pages</div>
+    </div>
+    <div class="pn">
+      The validation step is the part worth talking about in an interview. Goals scored and goals conceded across the league must sum to the same number &mdash; here both come to 107, which catches transcription errors immediately. Every row is checked so that wins plus draws plus losses equals matches played, and three times wins plus draws equals points. Fields carry a provenance tag through the whole pipeline, so the dashboard can render a verified figure, a derived one, or nothing at all &mdash; rather than filling a gap with a plausible guess. Two of the four candidate sources failed for different reasons, which is itself a normal part of building a scraper and is documented above rather than hidden.
+    </div>
+  </details>
+</div>
+
+<footer>
+  PSL IQ &middot; SEPTEMBER 2026 EDITION &middot; PYTHON &middot; PANDAS &middot; GITHUB ACTIONS &middot; GITHUB PAGES<br>
+  ALL FIGURES VERIFIED OR DERIVED FROM THE SOURCES LISTED ABOVE, CORRECT AS AT 13 SEPTEMBER 2026<br>
+  PLAYER PORTRAITS ARE ILLUSTRATIONS, NOT REAL INDIVIDUALS &middot; NOT AFFILIATED WITH THE PSL OR BETWAY
+</footer>
+
+</div>
+
+<script>
+var HEAT = [{"n": "Mamelodi Sundowns", "k": "k-sun", "f": ["W", "W", "W", "W", "D"]}, {"n": "Orlando Pirates", "k": "k-pir", "f": ["W", "D", "W", "W", "W"]}, {"n": "AmaZulu FC", "k": "k-ama", "f": ["D", "W", "L", "W", "W"]}, {"n": "Kaizer Chiefs", "k": "k-chi", "f": ["W", "D", "D", "W", "D"]}, {"n": "Sekhukhune United", "k": "k-sek", "f": ["L", "W", "L", "D", "D"]}, {"n": "Milford FC", "k": "k-mil", "f": ["W", "W", "D", "L", "D"]}, {"n": "Polokwane City", "k": "k-pol", "f": ["D", "L", "D", "D", "D"]}, {"n": "Durban City", "k": "k-dur", "f": ["L", "D", "D", "W", "D"]}, {"n": "Stellenbosch FC", "k": "k-ste", "f": ["D", "W", "L", "D", "D"]}, {"n": "TS Galaxy", "k": "k-gal", "f": ["D", "L", "D", "W", "D"]}, {"n": "Golden Arrows", "k": "k-arr", "f": ["D", "D", "D", "W", "L"]}, {"n": "Chippa United", "k": "k-chp", "f": ["D", "L", "D", "D", "D"]}, {"n": "Richards Bay", "k": "k-ric", "f": ["L", "D", "D", "D", "L"]}, {"n": "Marumo Gallants", "k": "k-mar", "f": ["L", "L", "L", "D", "L"]}, {"n": "Siwelele FC", "k": "k-siw", "f": ["L", "L", "D", "L", "L"]}, {"n": "Kruger United", "k": "k-kru", "f": ["L", "D", "L", "L", "L"]}];
+(function(){
+  var pts={W:3,D:1,L:0};
+  document.getElementById('heatBody').innerHTML = HEAT.map(function(c){
+    var run=c.f.reduce(function(a,b){return a+pts[b];},0);
+    var cells=c.f.map(function(r){
+      var cl = r==='W'?'h1':r==='D'?'h3':'h5';
+      return '<td class="hc"><div class="hcell '+cl+'">'+r+'</div></td>';
+    }).join('');
+    return '<tr><td class="hcl"><span><svg class="lb-k"><use href="#'+c.k+'"/></svg>'+c.n+'</span></td>'+
+           cells+'<td class="hc"><div class="hcell h3">'+run+'</div></td></tr>';
+  }).join('');
+})();
+</script>
+</body>
+</html>
